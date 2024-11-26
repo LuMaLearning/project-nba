@@ -1,3 +1,6 @@
+[![Check Assignment](https://github.com/sta523-fa24/project-ncaa/workflows/Check%20Assignment/badge.svg)](https://github.com/sta523-fa24/project-ncaa/actions?query=workflow:%22Check%20Assignment%22)
+
+
 Sta 523 - Final Project
 -----------
 
