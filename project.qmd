@@ -1,29 +1,2 @@
----
-title: "Your title here"
-subtitle: "Sta 523 - Final Project"
-format: 
-  html:
-    self-contained: true
-author:
-- teammate 1
-- teammate 2
-- teammate 3
-- teammate 4
-- teammate 5
----
-
-
-## Setup
-
-```{r setup, include = FALSE}
-```
-
-## Introduction
-
-
-## Methods / Implementation
-
-
-## Discussion & Conclusion
 
 
