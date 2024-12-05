@@ -37,6 +37,7 @@ filter_and_average_fg3 <- function(data, year) {
 }
 
 year_to_filter <- 2005
+nba_data <- read.csv("game.csv")
 team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
 
 # View the results
@@ -64,6 +65,7 @@ filter_and_average_pts_home <- function(data, year) {
 }
 
 year_to_filter <- 2005
+nba_data <- read.csv("game.csv")
 team_averages <- filter_and_average_pts_home(nba_data, year_to_filter)
 
 # View the results
