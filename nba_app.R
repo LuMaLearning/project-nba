@@ -11,7 +11,7 @@ shinyApp(
         ),
         selectInput(
           inputId = "team", 
-          label = "Select an NBA season:",
+          label = "Select an NBA team:",
           choices = c("1", "2", "3", "4"),
           selected = "1"
         ),
@@ -19,22 +19,38 @@ shinyApp(
         uiOutput("stats")
       ),
       mainPanel(
-        textOutput("team_selected"),
-        textOutput("season_selected")
+        tabsetPanel(
+          tabPanel(
+            title = "NBA League Stats",
+            textOutput("season_selected")
+          ),
+          tabPanel(
+            title = "Team Stats",
+            textOutput("team_selected")
+          )
+        )
       )
     )
   ),
   server = function(input, output, session) {
-    output$team_selected <- renderText({
-      paste("You selected the team:", input$team)
-    })
-    
-    output$season_selected <- renderText({
+    season_text <- eventReactive(input$show_stats, {
       if (input$season != "") {
         paste("You entered the season:", input$season)
       } else {
         "No season entered."
       }
+    })
+    
+    team_text <- eventReactive(input$show_stats, {
+      paste("You selected the team:", input$team)
+    })
+    
+    output$season_selected <- renderText({
+      season_text()
+    })
+    
+    output$team_selected <- renderText({
+      team_text()
     })
   }
 )
