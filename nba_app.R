@@ -39,7 +39,7 @@ ui <- fluidPage(
       tabsetPanel(
         # tab to display a plot of league-wide season stats
         tabPanel(
-          title = "NBA League-Wide Stats",
+          title = "League-Wide Stats",
           plotOutput("season_stats_plot")  # league stats output
         ),
         

@@ -1,3 +1,4 @@
+
 ---
 title: "Your title here"
 subtitle: "Sta 523 - Final Project"
@@ -50,5 +51,3 @@ team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
 
 
 ## Discussion & Conclusion
-
-
