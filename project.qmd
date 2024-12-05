@@ -40,37 +40,8 @@ year_to_filter <- 2005
 nba_data <- read.csv("game.csv")
 team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
 
-# View the results
-View(team_averages)
 ```
 
-
-```{r setup2, include = FALSE}
-#Average Points
-filter_and_average_pts_home <- function(data, year) {
-  # Ensure the year is numeric and convert season_id to character
-  year <- as.character(year)
-  
-  # Filter dataset for specified year
-  filtered_data <- data |>
-    filter(grepl(paste0(year, "$"), as.character(season_id)))
-  
-  # Calculate the average fg3_pct_home for each team
-  averages <- filtered_data |>
-    group_by(team_abbreviation_home) |>
-    summarise(avg_pts_home = mean(pts_home, na.rm = TRUE)) |>
-    arrange(desc(avg_pts_home)) # Optional: sort by highest average
-  
-  return(averages)
-}
-
-year_to_filter <- 2005
-nba_data <- read.csv("game.csv")
-team_averages <- filter_and_average_pts_home(nba_data, year_to_filter)
-
-# View the results
-View(team_averages)
-```
 
 
 ## Introduction
