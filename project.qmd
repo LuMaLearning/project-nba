@@ -1,2 +1,142 @@
+---
+title: "Your title here"
+subtitle: "Sta 523 - Final Project"
+format: 
+  html:
+    self-contained: true
+author:
+- Federico Arboleda
+- Grace Rade
+- Joseph Hong
+- Steven Tang
+- Luxman Maheswaran
+---
+
+
+## Setup
+
+```{r setup, include = FALSE}
+library(dplyr)
+library(ggrepel)
+
+#Average 3 point percentage
+filter_and_average_fg3 <- function(data, year) {
+  # Ensure the year is numeric and convert season_id to character
+  year <- as.character(year)
+  
+  # Filter dataset for specified year
+  filtered_data <- data |>
+    filter(grepl(paste0(year, "$"), as.character(season_id)))
+  
+  # Calculate the average fg3_pct_home for each team
+  averages <- filtered_data |>
+    group_by(team_abbreviation_home) |>
+    summarise(average_fg3_pct_home = mean(fg3_pct_home, na.rm = TRUE)) |>
+    arrange(desc(average_fg3_pct_home)) # Optional: sort by highest average
+  
+  return(averages)
+}
+
+year_to_filter <- 2005
+team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
+
+# View the results
+View(team_averages)
+
+```
+
+
+```{r data wrangling, include = FALSE}
+
+#The NBA naming convention means that the year of the season corresponds to the 
+#starting year of the season not the ending year.
+#Ex. 1946 season runs from fall 1946 to spring 1947
+#Average Points
+filter_and_average_pts_home <- function(data, year) {
+  # Ensure the year is numeric and convert season_id to character
+  year <- as.character(year)
+  
+  # Filter dataset for specified year
+  filtered_data <- data |>
+    filter(grepl(paste0(year, "$"), as.character(season_id)))
+  
+  # Calculate the average fg3_pct_home for each team
+  averages <- filtered_data |>
+    group_by(team_abbreviation_home) |>
+    summarise(avg_pts_home = mean(pts_home, na.rm = TRUE)) |>
+    arrange(desc(avg_pts_home)) # Optional: sort by highest average
+  
+  return(averages)
+}
+
+year_to_filter <- 2005
+team_averages <- filter_and_average_pts_home(nba_data, year_to_filter)
+
+# View the results
+View(team_averages)
+```
+
+
+## Introduction
+
+
+## Methods / Implementation
+
+```{r}
+db = dbConnect(RSQLite::SQLite(), "../input/basketball/basketball.sqlite")
+df = read_csv("game.csv")
+
+team_rating = function(df, year){
+  home = df |>
+    filter(grepl(paste0(year, "$"), as.character(season_id))) |>
+    group_by(team_abbreviation_home) |>
+    summarize(team_id = max(team_id_home),
+              total_points = sum(pts_home),
+              total_points_allowed = sum(pts_away),
+              total_home_games = n()              )
+  away = df |>
+    filter(grepl(paste0(year, "$"), as.character(season_id))) |>
+    group_by(team_abbreviation_away) |>
+    summarize(team_id = max(team_id_away),
+              total_points_allowed = sum(pts_home),
+              total_points = sum(pts_away),
+              total_away_games = n())
+  
+  total = home |>
+    full_join(away,by=c("team_id")) |>
+    mutate(total_points = total_points.x+total_points.y,
+           total_points_allowed = total_points_allowed.x+total_points_allowed.y,
+           total_games = total_home_games+total_away_games,
+           ppg = total_points/total_games,
+           allowed_ppg = total_points_allowed/total_games) |>
+    select(team_abbreviation_home,team_id,total_points,total_points_allowed,total_games,ppg,allowed_ppg) |>
+    filter(!is.na(total_points))
+  
+  return(total)
+}
+
+
+temp = team_rating(df,2005)
+
+# Create the scatter plot
+ggplot(temp, aes(x = ppg, y = allowed_ppg, label = team_abbreviation_home)) +
+  geom_point(size=1) + # Point for exact position
+  geom_text_repel(size = 3) +  # Scatter plot with points
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
+  labs(title = "Total Points Scored vs. Total Points Allowed",
+       x = "Average Points Scored",
+       y = "Average Points Allowed",
+       color = "Team") +
+  theme_minimal()
+  
+head(df)
+print(unique(df$game_date[df$season_id==21946]))
+
+
+```
+
+## Discussion & Conclusion
+
+
 
 
