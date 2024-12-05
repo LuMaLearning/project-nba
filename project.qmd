@@ -44,7 +44,7 @@ View(team_averages)
 ```
 
 
-```{r setup, include = FALSE}
+```{r setup2, include = FALSE}
 #Average Points
 filter_and_average_pts_home <- function(data, year) {
   # Ensure the year is numeric and convert season_id to character
