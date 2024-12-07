@@ -18,6 +18,9 @@ author:
 ```{r setup, include = FALSE}
 library(dplyr)
 library(ggrepel)
+nba_data <- read.csv("game.csv")
+player_data <- read.csv("all_seasons.csv")
+
 
 #Average 3 point percentage
 filter_and_average_fg3 <- function(data, year) {
@@ -42,7 +45,6 @@ team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
 
 # View the results
 View(team_averages)
-
 ```
 
 
@@ -120,8 +122,8 @@ graph_team_rating = function(data){
 }
 
 # Intermediate values as sample output
-df = read.csv("game.csv")
-temp = team_rating(df,2005)
+df <- read.csv("game.csv")
+temp = team_rating(df, 2005)
 graph_team_rating(temp)
 ```
 
@@ -178,13 +180,11 @@ graph_team_rating = function(data){
 
 #Intermediate values for sample output
 df = read.csv("game.csv")
-temp = team_rating(df,2005)
+temp = team_rating(df, 2005)
 graph_team_rating(temp)
 ```
 
 ```{r}
-player_data <- read.csv("all_seasons.csv")
-
 player_data_transformed <- player_data |>
   mutate(season = substr(season, 1, 4))
 
