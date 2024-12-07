@@ -29,7 +29,7 @@ filter_and_average_fg3 <- function(data, year) {
     filter(grepl(paste0(year, "$"), as.character(season_id)))
   
   # Calculate the average fg3_pct_home for each team
-  averages <- filtered_data |>
+  averages = filtered_data |>
     group_by(team_abbreviation_home) |>
     summarise(average_fg3_pct_home = mean(fg3_pct_home, na.rm = TRUE)) |>
     arrange(desc(average_fg3_pct_home)) # Optional: sort by highest average

@@ -9,7 +9,7 @@ source(
 )
 
 # define UI for the app
-ui <- fluidPage(
+ui = fluidPage(
   titlePanel("NBA Season Summary"),
   
   sidebarLayout(
@@ -54,7 +54,7 @@ ui <- fluidPage(
 )
 
 # define app server function
-server <- function(input, output, session) {
+server = function(input, output, session) {
   
   # update team options based on selected season
   observeEvent(input$season, {
@@ -62,10 +62,11 @@ server <- function(input, output, session) {
     if (input$season != "") {
       
       # filter data based on the selected season and extract unique team abbreviations
-      filtered_teams <- nba_data |>
+      filtered_teams = nba_data |>
         filter(grepl(paste0(input$season, "$"), as.character(season_id))) |>
         pull(team_abbreviation_home) |>
-        unique()
+        unique() |>
+        sort()
       
       # update selectInput with the filtered list of teams for the season
       updateSelectInput(session, "team", 
@@ -75,7 +76,7 @@ server <- function(input, output, session) {
   })
   
   # reactive expression to filter and average the 3-point percentages based on the selected season
-  filtered_averages <- eventReactive(input$show_stats, {
+  filtered_averages = eventReactive(input$show_stats, {
     # continue only if season has been entered
     if (input$season != "") {
       filter_and_average_fg3(nba_data, input$season)  # call 3p% function with season input
@@ -83,8 +84,8 @@ server <- function(input, output, session) {
   })
   
   # render 3p% plot using ggplo2
-  output$season_stats_plot <- renderPlot({
-    averages <- filtered_averages()  # get filtered and averaged data
+  output$season_stats_plot = renderPlot({
+    averages = filtered_averages()  # get filtered and averaged data
     
     if (!is.null(averages)) {
       # highest 3p% teams on top
@@ -102,12 +103,12 @@ server <- function(input, output, session) {
   })
   
   # reactive expression for displaying team stats when a team is selected and stats are requested
-  team_text <- eventReactive(input$show_stats, {
+  team_text = eventReactive(input$show_stats, {
     paste("You selected the team:", input$team)  # display team stats
   })
   
   # render the output displaying the selected team stats
-  output$team_selected <- renderText({
+  output$team_selected = renderText({
     team_text()  # render the stats from the reactive expression
   })
 }
