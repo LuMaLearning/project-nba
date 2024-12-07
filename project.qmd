@@ -120,7 +120,7 @@ graph_team_rating = function(data){
 }
 
 # Intermediate values as sample output
-df = read_csv("game.csv")
+df = read.csv("game.csv")
 temp = team_rating(df,2005)
 graph_team_rating(temp)
 ```
@@ -177,10 +177,27 @@ graph_team_rating = function(data){
 
 
 #Intermediate values for sample output
-df = read_csv("game.csv")
+df = read.csv("game.csv")
 temp = team_rating(df,2005)
 graph_team_rating(temp)
 ```
+
+```{r}
+player_data <- read.csv("all_seasons.csv")
+
+player_data_transformed <- player_data |>
+  mutate(season = substr(season, 1, 4))
+
+get_top5_ppg_for_team_and_season <- function(data, team, year) {
+  top5pts <- data |>
+    filter(team_abbreviation == team, season == year) |>
+    arrange(desc(pts)) |>
+    slice_head(n = 5) |>
+    select(player_name, pts)
+  return(top5pts)
+}
+```
+
 
 ## Discussion & Conclusion
 

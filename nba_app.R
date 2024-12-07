@@ -46,7 +46,7 @@ ui = fluidPage(
         # tab to display team information
         tabPanel(
           title = "Team Stats",
-          textOutput("team_selected")  # team stats output
+          tableOutput("top_5_players") # Output table for top 5 players
         )
       )
     )
@@ -83,7 +83,14 @@ server = function(input, output, session) {
     }
   })
   
-  # render 3p% plot using ggplo2
+  # reactive to generate top 5 players by PPG for the selected team and season
+  top_5_players <- eventReactive(input$show_stats, {
+    if (input$season != "" && input$team != "") {
+      get_top5_ppg_for_team_and_season(player_data_transformed, input$team, input$season)
+    }
+  })
+  
+  # render 3p% plot
   output$season_stats_plot = renderPlot({
     averages = filtered_averages()  # get filtered and averaged data
     
@@ -102,15 +109,16 @@ server = function(input, output, session) {
     }
   })
   
-  # reactive expression for displaying team stats when a team is selected and stats are requested
-  team_text = eventReactive(input$show_stats, {
-    paste("You selected the team:", input$team)  # display team stats
-  })
-  
-  # render the output displaying the selected team stats
-  output$team_selected = renderText({
-    team_text()  # render the stats from the reactive expression
-  })
+  # render the top 5 ppg table
+  output$top_5_players <- renderTable({
+    players <- top_5_players()
+    
+    if (!is.null(players)) {
+      colnames(players) <- c("Player Name", "Points per Game")
+      players
+    }
+  }, rownames = TRUE)
 }
+
 
 shinyApp(ui = ui, server = server)
