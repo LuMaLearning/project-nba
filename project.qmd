@@ -12,7 +12,6 @@ author:
 - Luxman Maheswaran
 ---
 
-
 ## Setup
 
 ```{r setup, include = FALSE}
@@ -200,7 +199,3 @@ get_top5_ppg_for_team_and_season <- function(data, team, year) {
 
 
 ## Discussion & Conclusion
-
-
-
-
