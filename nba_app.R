@@ -199,7 +199,7 @@ server <- function(input, output, session) {
         x = reorder(team_abbreviation_home, average_fg3_pct_home),
         y = average_fg3_pct_home
       )) +
-        geom_bar(stat = "identity", fill = "steelblue") + # Bar chart
+        geom_bar(stat = "identity", fill = "steelblue") + # bar plot
         labs(
           title = paste("Average 3-Point Percentage for Teams in", input$season, "Season"),
           x = "Team",
