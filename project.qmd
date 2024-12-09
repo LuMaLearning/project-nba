@@ -211,17 +211,28 @@ get_top5_rpg_for_team_and_season <- function(data, team, year) {
 
 
 ```{r}
-team_games_function <- function(data, year, team) {
+team_fgp_per_game <- function(data, year, team) {
   year <- as.character(year)
-  
   team_games <- data |>
     filter(grepl(paste0(year, "$"), as.character(season_id))) |>
-    filter(team_abbreviation_home == team | team_abbreviation_away == team)
+    filter(team_abbreviation_home == team | team_abbreviation_away == team) |>
+    select(team_home = team_abbreviation_home, fg_pct_home, 
+           team_away = team_abbreviation_away, fg_pct_away, game_date) |>
+    pivot_longer(
+      cols = c(team_home, team_away),
+      names_to = "location",
+      values_to = "teams"
+    ) |>
+    mutate(
+      fg_pct = ifelse(location == "team_home", fg_pct_home, fg_pct_away)
+    ) |>
+    select(teams, fg_pct, game_date) |>
+    filter(teams == team)
   
   return(team_games)
 }
 
-test_func(nba_data, 2005, "ATL")
+team_games <- team_fgp_per_game(nba_data, 2005, "ATL")
 ```
 
 
