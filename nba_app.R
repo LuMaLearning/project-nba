@@ -8,26 +8,26 @@ source(
   purl("project.qmd", output = tempfile(), quiet = TRUE)
 )
 
-# Define UI for the app
+# define UI for the app
 ui <- fluidPage(
   titlePanel("NBA Season Summary"),
   sidebarLayout(
     sidebarPanel(
-      # Text input to enter NBA season (calendar year)
+      # text input to enter NBA season (calendar year)
       textInput(
         inputId = "season",
         label = "Enter an NBA season:"
       ),
       
-      # Select input to choose a team based on the selected season
+      # select input to choose a team based on the selected season
       selectInput(
         inputId = "team",
         label = "Select an NBA team:",
-        choices = c("Select a season first"), # Default when no season selected
-        selected = NULL # No team selected initially
+        choices = c("Select a season first"), # default when no season selected
+        selected = NULL # no team selected initially
       ),
       
-      # Action button to show stats for the selected season
+      # action button to show stats for the selected season
       actionButton("show_stats", "Show Season Stats"),
       
       # UI output for displaying stats
@@ -35,53 +35,81 @@ ui <- fluidPage(
     ),
     mainPanel(
       tabsetPanel(
-        # Tab to display a plot of league-wide season stats
+        # tab to display a plot of league-wide season stats
         tabPanel(
           title = "League-Wide Stats",
-          plotOutput("season_stats_plot") # League stats output
+          plotOutput("season_stats_plot") # league stats output
         ),
         
-        # Tab to display team information
+        # tab to display team information
+        # table for each of the top 5s
         tabPanel(
           title = "Team Stats",
           fluidRow(
             column(
               width = 4,
-              tableOutput("top_5_points") # Table for PPG
+              h4("Top 5 Players by PPG"),
+              tableOutput("top_5_points") # table for PPG
             ),
             column(
               width = 4,
-              tableOutput("top_5_rebounds") # Table for RPG
+              h4("Top 5 Players by RPG"),
+              tableOutput("top_5_rebounds") # table for RPG
             ),
             column(
               width = 4,
-              tableOutput("top_5_assists") # Table for APG
+              h4("Top 5 Players by APG"),
+              tableOutput("top_5_assists") # table for APG
             )
-          )
+          ),
+          # using html to make nice table for top 5 lists
+          tags$style(HTML(
+            "table {
+               width: 100%;
+               margin-top: 10px;
+               border-collapse: collapse;
+             }
+             th {
+               background-color: #f2f2f2;
+               font-weight: bold;
+               text-align: left;
+               padding: 8px;
+             }
+             td {
+               padding: 8px;
+               border: 1px solid #ddd;
+             }
+             tr:nth-child(even) {
+               background-color: #f9f9f9;
+             }
+             tr:hover {
+               background-color: #f1f1f1;
+             }"
+          ))
         )
       )
     )
   )
 )
 
-# Define app server function
+# define app server function
 server <- function(input, output, session) {
-  # Update team options based on selected season
+  # update team options based on selected season
   observeEvent(input$season, {
-    # Only proceed if a season has been entered in input
+    # only proceed if a season has been entered in input
     if (input$season != "") {
-      # Filter data based on the selected season and extract unique team abbreviations
+      # filter data based on the selected season and extract unique team abbreviations
       filtered_teams <- nba_data |>
         filter(grepl(paste0(input$season, "$"), as.character(season_id))) |>
         pull(team_abbreviation_home) |>
         unique() |>
         sort()
       
-      # Update selectInput with the filtered list of teams for the season
+      # update selectInput with the filtered list of teams for the season
       updateSelectInput(session, "team",
                         choices = filtered_teams, # Set available teams
                         selected = filtered_teams[1]
-      ) # First team listed is default
+      ) # first team listed is default
     }
   })
   
@@ -93,28 +121,28 @@ server <- function(input, output, session) {
     }
   })
   
-  # Reactive for top 5 points per game
+  # reactive for top 5 points per game
   top_5_points <- eventReactive(input$show_stats, {
     if (input$season != "" && input$team != "") {
       get_top5_ppg_for_team_and_season(player_data_transformed, input$team, input$season)
     }
   })
   
-  # Reactive for top 5 rebounds per game
+  # reactive for top 5 rebounds per game
   top_5_rebounds <- eventReactive(input$show_stats, {
     if (input$season != "" && input$team != "") {
       get_top5_rpg_for_team_and_season(player_data_transformed, input$team, input$season)
     }
   })
   
-  # Reactive for top 5 assists per game
+  # reactive for top 5 assists per game
   top_5_assists <- eventReactive(input$show_stats, {
     if (input$season != "" && input$team != "") {
       get_top5_apg_for_team_and_season(player_data_transformed, input$team, input$season)
     }
   })
   
-  # Render table for points per game
+  # render table for points per game
   output$top_5_points <- renderTable(
     {
       points <- top_5_points()
@@ -127,7 +155,7 @@ server <- function(input, output, session) {
     rownames = TRUE
   )
   
-  # Render table for rebounds per game
+  # render table for rebounds per game
   output$top_5_rebounds <- renderTable(
     {
       rebounds <- top_5_rebounds()
@@ -140,7 +168,7 @@ server <- function(input, output, session) {
     rownames = TRUE
   )
   
-  # Render table for assists per game
+  # render table for assists per game
   output$top_5_assists <- renderTable(
     {
       assists <- top_5_assists()
@@ -153,12 +181,12 @@ server <- function(input, output, session) {
     rownames = TRUE
   )
   
-  # Render 3p% plot
+  # render 3p% plot
   output$season_stats_plot <- renderPlot({
-    averages <- filtered_averages() # Get filtered and averaged data
+    averages <- filtered_averages() # get filtered and averaged data
     
     if (!is.null(averages)) {
-      # Highest 3p% teams on top
+      # highest 3p% teams on top
       ggplot(averages, aes(
         x = reorder(team_abbreviation_home, average_fg3_pct_home),
         y = average_fg3_pct_home
