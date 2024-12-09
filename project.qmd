@@ -211,7 +211,17 @@ get_top5_rpg_for_team_and_season <- function(data, team, year) {
 
 
 ```{r}
+team_games_function <- function(data, year, team) {
+  year <- as.character(year)
+  
+  team_games <- data |>
+    filter(grepl(paste0(year, "$"), as.character(season_id))) |>
+    filter(team_abbreviation_home == team | team_abbreviation_away == team)
+  
+  return(team_games)
+}
 
+test_func(nba_data, 2005, "ATL")
 ```
 
 
