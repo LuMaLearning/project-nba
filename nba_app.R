@@ -42,7 +42,6 @@ ui <- fluidPage(
         ),
         
         # tab to display team information
-        # table for each of the top 5s
         tabPanel(
           title = "Team Stats",
           fluidRow(
@@ -62,7 +61,9 @@ ui <- fluidPage(
               tableOutput("top_5_assists") # table for APG
             )
           ),
-          # using html to make nice table for top 5 lists
+          plotOutput("team_3p_time_series"), # plot for fg% time series
+          
+          # html to format top 5 table
           tags$style(HTML(
             "table {
                width: 100%;
@@ -107,7 +108,7 @@ server <- function(input, output, session) {
       
       # update selectInput with the filtered list of teams for the season
       updateSelectInput(session, "team",
-                        choices = filtered_teams, # Set available teams
+                        choices = filtered_teams, # set available teams
                         selected = filtered_teams[1]
       ) # first team listed is default
     }
@@ -139,6 +140,13 @@ server <- function(input, output, session) {
   top_5_assists <- eventReactive(input$show_stats, {
     if (input$season != "" && input$team != "") {
       get_top5_apg_for_team_and_season(player_data_transformed, input$team, input$season)
+    }
+  })
+  
+  # reactive for team games dataset
+  team_games <- eventReactive(input$show_stats, {
+    if (input$season != "" && input$team != "") {
+      team_fgp_per_game(nba_data, input$season, input$team) # Call custom function
     }
   })
   
@@ -199,6 +207,22 @@ server <- function(input, output, session) {
         ) +
         theme_minimal() +
         coord_flip()
+    }
+  })
+  
+  # render time series plot for team field goal percentage
+  output$team_3p_time_series <- renderPlot({
+    games_data <- team_games()
+    
+    if (!is.null(games_data) && nrow(games_data) > 0) {
+      ggplot(games_data, aes(x = as.Date(game_date), y = fg_pct)) + 
+        geom_line(color = "blue", size = 1) +
+        labs(
+          title = paste("Game-to-Game Field Goal Percentage for", input$team, "in", input$season, "Season"),
+          x = "Date",
+          y = "Field Goal Percentage"
+        ) +
+        theme_minimal()
     }
   })
 }
