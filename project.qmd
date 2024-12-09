@@ -14,10 +14,43 @@ author:
 
 ## Setup
 
+
+```{r data-cleaning, include = FALSE}
+# Load required package
+library(dplyr)
+
+# Define the list of strings to filter out
+filter_strings <- c(
+  'Milano Olimpia Milano', 'Madrid Real Madrid', 'Flamengo Flamengo', 
+  'Barcelona FC Barcelona Lassa', 'Team Stephen', 'Team Giannis', 
+  'Team Durant', 'Team LeBron', 'Bilbao Basket', 'Barcelona Regal FC',
+  'Milano Armani Jeans Milano', 'Istanbul Fenerbahce Ulker', 
+  'Berlin Alba Berlin', 'Milano EA7 Emporio Armani Milano', 
+  'Barcelona FC Barcelona Regal', 'Lyon-Villeurbanne Adecco ASVEL',
+  'Barcelona Winterthur FC', 'Roma Virtus Lottomatica', 'Khimki BC',
+  'Tel Aviv Maccabi Elite', 'Istanbul Efes Pilsen', 
+  'Lottomatica Lottomatica Roma', 'Unicaja Malaga Unicaja Malaga',
+  'MMT Estudiantes MMT Estudiantes', 'Real Madrid Real Madrid', 
+  'China Team China', 'West NBA All Stars West', 'East NBA All Stars East'
+)
+
+# Read the CSV file
+game_data <- read.csv("game.csv")
+
+# Filter out rows containing the unwanted strings
+cleaned_data <- game_data %>%
+  filter(
+    !(team_name_home %in% filter_strings | team_name_away %in% filter_strings)
+  )
+
+
+write.csv(cleaned_data, "cleaned_game.csv", row.names = FALSE)  # Save to a new file
+```
+
 ```{r setup, include = FALSE}
 library(tidyverse)
 library(ggrepel)
-nba_data <- read.csv("game.csv")
+nba_data <- read.csv("cleaned_game.csv")
 player_data <- read.csv("all_seasons.csv")
 
 #Average 3 point percentage
@@ -115,7 +148,7 @@ graph_team_rating = function(data){
 }
 
 # Intermediate values as sample output
-df <- read.csv("game.csv")
+df <- read.csv("cleaned_game.csv")
 temp = team_rating(df, 2005)
 graph_team_rating(temp)
 ```
@@ -237,7 +270,7 @@ graph_team_rating = function(data){
 
 
 #Intermediate values for sample output
-df = read.csv("game.csv")
+df = read.csv("cleaned_game.csv")
 temp = team_rating(df, 2005)
 graph_team_rating(temp)
 ```
