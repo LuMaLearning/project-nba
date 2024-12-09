@@ -17,7 +17,7 @@ ui <- fluidPage(
       selectInput(
         inputId = "season",
         label = "Select an NBA season:",
-        choices = as.character(1946:2023), # seasons from 1946 to 2023
+        choices = as.character(1946:2022), # seasons from 1946 to 2023
         selected = "2023" # default selection
       ),
       
@@ -218,7 +218,7 @@ server <- function(input, output, session) {
     
     if (!is.null(games_data) && nrow(games_data) > 0) {
       ggplot(games_data, aes(x = as.Date(game_date), y = fg_pct)) + 
-        geom_line(color = "blue", size = 1) +
+        geom_bar(stat = "identity", fill = "blue", width = 0.8) +
         labs(
           title = paste("Game-to-Game Field Goal Percentage for", input$team, "in", input$season, "Season"),
           x = "Date",
