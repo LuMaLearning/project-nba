@@ -20,7 +20,6 @@ ui <- fluidPage(
         label = "Select an NBA season:",
         choices = as.character(1946:2022), # seasons from 1946 to 2023
         selected = "2023", # default selection
-        label = "Enter the starting year of an NBA season:"
       ),
       
       # select input to choose a team based on the selected season
