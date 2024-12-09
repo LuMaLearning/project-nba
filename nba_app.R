@@ -1,3 +1,13 @@
+library(shiny)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+
+# import data and functions from project.qmd file
+source(
+  purl("project.qmd", output = tempfile(), quiet = TRUE)
+)
+
 # define UI for the app
 ui <- fluidPage(
   titlePanel("NBA Season Summary"),
@@ -218,4 +228,3 @@ server <- function(input, output, session) {
 }
 
 shinyApp(ui = ui, server = server)
-
