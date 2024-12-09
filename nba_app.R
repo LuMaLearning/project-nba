@@ -13,10 +13,12 @@ ui <- fluidPage(
   titlePanel("NBA Season Summary"),
   sidebarLayout(
     sidebarPanel(
-      # text input to enter NBA season (calendar year)
-      textInput(
+      # dropdown menu to select NBA season
+      selectInput(
         inputId = "season",
-        label = "Enter an NBA season:"
+        label = "Select an NBA season:",
+        choices = as.character(1946:2023), # seasons from 1946 to 2023
+        selected = "2023" # default selection
       ),
       
       # select input to choose a team based on the selected season
