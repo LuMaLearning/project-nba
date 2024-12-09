@@ -209,7 +209,7 @@ team_rating = function(df, year){
 
 # Create the scatter plot
 graph_team_rating = function(data){
-  ggplot(data, aes(x = ppg, y = allowed_ppg, label = team_abbreviation_home)) +
+  p = ggplot(data, aes(x = ppg, y = allowed_ppg, label = team_abbreviation_home)) +
     geom_point(size=1) + # Point for exact position
     geom_text_repel(size = 3) +  # Scatter plot with points
     geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
@@ -218,6 +218,7 @@ graph_team_rating = function(data){
          y = "Average Points Allowed",
          color = "Team") +
     theme_minimal()
+  return(p)
 }
 
 
