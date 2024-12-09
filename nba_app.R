@@ -18,7 +18,8 @@ ui <- fluidPage(
         inputId = "season",
         label = "Select an NBA season:",
         choices = as.character(1946:2022), # seasons from 1946 to 2023
-        selected = "2023" # default selection
+        selected = "2023", # default selection
+        label = "Enter the starting year of an NBA season:"
       ),
       
       # select input to choose a team based on the selected season
@@ -40,6 +41,13 @@ ui <- fluidPage(
         # tab to display a plot of league-wide season stats
         tabPanel(
           title = "League-Wide Stats",
+          radioButtons(
+            inputId = "league_graph",
+            label = "Select a statistic to graph:",
+            choices = c("Offense/Defense","3-Point"),
+            selected = "Offense/Defense",
+            inline = TRUE
+          )
           plotOutput("season_stats_plot") # league stats output
         ),
         
