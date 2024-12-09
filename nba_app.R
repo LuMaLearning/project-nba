@@ -10,6 +10,7 @@ source(
 
 # define UI for the app
 ui <- fluidPage(
+
   titlePanel("NBA Season Summary"),
   sidebarLayout(
     sidebarPanel(
@@ -18,7 +19,8 @@ ui <- fluidPage(
         inputId = "season",
         label = "Select an NBA season:",
         choices = as.character(1946:2022), # seasons from 1946 to 2023
-        selected = "2023" # default selection
+        selected = "2023", # default selection
+        label = "Enter the starting year of an NBA season:"
       ),
       
       # select input to choose a team based on the selected season
@@ -39,7 +41,16 @@ ui <- fluidPage(
       tabsetPanel(
         # tab to display a plot of league-wide season stats
         tabPanel(
+          
           title = "League-Wide Stats",
+   
+          radioButtons(
+            inputId = "league_graph",
+            label = "Select a statistic to graph:",
+            choices = c("Offense/Defense","3-Point"),
+            selected = "Offense/Defense",
+            inline = TRUE
+          ),
           plotOutput("season_stats_plot") # league stats output
         ),
         
@@ -195,22 +206,26 @@ server <- function(input, output, session) {
   output$season_stats_plot <- renderPlot({
     averages <- filtered_averages() # get filtered and averaged data
     
-    if (!is.null(averages)) {
-      # highest 3p% teams on top
-      ggplot(averages, aes(
-        x = reorder(team_abbreviation_home, average_fg3_pct_home),
-        y = average_fg3_pct_home
-      )) +
-        geom_bar(stat = "identity", fill = "steelblue") + # bar plot
-        labs(
-          title = paste("Average 3-Point Percentage for Teams in", input$season, "Season"),
-          x = "Team",
-          y = "Average 3-Point Percentage"
-        ) +
-        theme_minimal() +
-        coord_flip()
-    }
-  })
+    if (input$league_graph=="Offense/Defense"){
+      graph_team_rating(team_rating(nba_data,input$season))
+    } else{
+      if (!is.null(averages)) {
+        # highest 3p% teams on top
+        ggplot(averages, aes(
+          x = reorder(team_abbreviation_home, average_fg3_pct_home),
+          y = average_fg3_pct_home
+        )) +
+          geom_bar(stat = "identity", fill = "steelblue") + # bar plot
+          labs(
+            title = paste("Average 3-Point Percentage for Teams in", input$season, "Season"),
+            x = "Team",
+            y = "Average 3-Point Percentage"
+          ) +
+          theme_minimal() +
+          coord_flip()
+      }
+    }  
+  } |> bindEvent(input$show_stats))
   
   # render time series plot for team field goal percentage
   output$team_3p_time_series <- renderPlot({

@@ -140,19 +140,62 @@ graph_team_rating = function(data){
   geom_text_repel(size = 3) +  # Scatter plot with points
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
   labs(title = "Total Points Scored vs. Total Points Allowed",
-       x = "Average Points Scored",
-       y = "Average Points Allowed",
+       x = "Offensive Rating",
+       y = "Defensive Rating",
        color = "Team") +
   theme_minimal()
-  return
+  return(p)
 }
 
 # Intermediate values as sample output
-df <- read.csv("cleaned_game.csv")
-temp = team_rating(df, 2005)
+temp = team_rating(nba_data, 2005)
 graph_team_rating(temp)
 ```
 
+```{r 3point-efficieny-vol}
+three_pointer_stat = function(df, year){
+  # Calculate the average fg3_pct_home for each team
+  home = df |>
+    filter(grepl(paste0(year, "$"), as.character(season_id))) |>
+    group_by(team_abbreviation_home) |>
+    summarize(team_id = max(team_id_home),
+              fg3m = sum(fg3m_home),
+              fg3a = sum(fg3a_home),
+              total_games = n())
+  away = df |>
+    filter(grepl(paste0(year, "$"), as.character(season_id))) |>
+    group_by(team_abbreviation_away) |>
+    summarize(team_id = max(team_id_away),
+              fg3m = sum(fg3m_away),
+              fg3a = sum(fg3a_away),
+              total_games = n())
+  
+  total = home |>
+    full_join(away,by=c("team_id")) |>
+    mutate(fg3m = fg3m.x+fg3m.y,
+           fg3a = fg3a.x+fg3a.y,
+           fg3a_pg = (fg3a)/(total_games.x+total_games.y),
+           fg3_pct = fg3m/fg3a) |>
+    select(team_abbreviation_home,team_id,fg3a_pg,fg3_pct)
+  return(total)
+}
+
+graph_three_rating = function(data){
+  p = ggplot(temp, aes(x = fg3a_pg, y = fg3_pct, label = team_abbreviation_home)) +
+  geom_point(size=1) + # Point for exact position
+  geom_text_repel(size = 3) +  # Scatter plot with points
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
+  labs(title = "Three Point Efficiency and Volume",
+       x = "3 Point Volume",
+       y = "3 Point Percentage",
+       color = "Team") +
+  theme_minimal()
+  return(p)
+}
+
+temp = three_pointer_stat(nba_data,2005)
+graph_three_rating(temp)
+```
 
 ```{r top5-lists}
 # get player data in correct season format 
@@ -222,57 +265,5 @@ team_games <- team_fgp_per_game(nba_data, 2005, "ATL")
 
 ## Methods / Implementation
 
-```{r}
-#Function to get a team's offense and defense rating
-team_rating = function(df, year){
-  home = df |>
-    filter(grepl(paste0(year, "$"), as.character(season_id))) |>
-    group_by(team_abbreviation_home) |>
-    summarize(team_id = max(team_id_home),
-              total_points = sum(pts_home),
-              total_points_allowed = sum(pts_away),
-              total_home_games = n()              )
-  away = df |>
-    filter(grepl(paste0(year, "$"), as.character(season_id))) |>
-    group_by(team_abbreviation_away) |>
-    summarize(team_id = max(team_id_away),
-              total_points_allowed = sum(pts_home),
-              total_points = sum(pts_away),
-              total_away_games = n())
-  
-  total = home |>
-    full_join(away,by=c("team_id")) |>
-    mutate(total_points = total_points.x+total_points.y,
-           total_points_allowed = total_points_allowed.x+total_points_allowed.y,
-           total_games = total_home_games+total_away_games,
-           ppg = total_points/total_games,
-           allowed_ppg = total_points_allowed/total_games) |>
-    select(team_abbreviation_home,team_id,total_points,total_points_allowed,total_games,ppg,allowed_ppg) |>
-    filter(!is.na(total_points))
-  
-  return(total)
-}
-
-
-# Create the scatter plot
-graph_team_rating = function(data){
-  p = ggplot(data, aes(x = ppg, y = allowed_ppg, label = team_abbreviation_home)) +
-    geom_point(size=1) + # Point for exact position
-    geom_text_repel(size = 3) +  # Scatter plot with points
-    geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
-    labs(title = "Total Points Scored vs. Total Points Allowed",
-         x = "Average Points Scored",
-         y = "Average Points Allowed",
-         color = "Team") +
-    theme_minimal()
-  return(p)
-}
-
-
-#Intermediate values for sample output
-df = read.csv("cleaned_game.csv")
-temp = team_rating(df, 2005)
-graph_team_rating(temp)
-```
 
 ## Discussion & Conclusion
