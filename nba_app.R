@@ -206,25 +206,11 @@ server <- function(input, output, session) {
     averages <- filtered_averages() # get filtered and averaged data
     
     if (input$league_graph=="Offense/Defense"){
-      graph_team_rating(team_rating(nba_data,input$season))
-    } else{
-      if (!is.null(averages)) {
-        # highest 3p% teams on top
-        ggplot(averages, aes(
-          x = reorder(team_abbreviation_home, average_fg3_pct_home),
-          y = average_fg3_pct_home
-        )) +
-          geom_bar(stat = "identity", fill = "steelblue") + # bar plot
-          labs(
-            title = paste("Average 3-Point Percentage for Teams in", input$season, "Season"),
-            x = "Team",
-            y = "Average 3-Point Percentage"
-          ) +
-          theme_minimal() +
-          coord_flip()
-      }
+      graph_team_rating(team_rating(nba_data,as.numeric(input$season)))
+    } else if(input$league_graph=="3-Point"){
+      graph_three_rating(three_pointer_stat(nba_data,as.numeric(input$season)))
     }  
-  } |> bindEvent(input$show_stats))
+  } )
   
   # render time series plot for team field goal percentage
   output$team_3p_time_series <- renderPlot({

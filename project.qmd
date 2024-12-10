@@ -128,14 +128,14 @@ team_rating = function(df, year){
            total_games = total_home_games+total_away_games,
            ppg = total_points/total_games,
            allowed_ppg = total_points_allowed/total_games) |>
-    select(team_abbreviation_home,team_id,total_points,total_points_allowed,total_games,ppg,allowed_ppg) |>
-    filter(!is.na(total_points))
+    select(team_abbreviation_home,team_id,total_games,ppg,allowed_ppg) |>
+    filter(!is.na(ppg))
   
   return(total)
 }
 
 graph_team_rating = function(data){
-  p = ggplot(temp, aes(x = ppg, y = allowed_ppg, label = team_abbreviation_home)) +
+  p = ggplot(data, aes(x = ppg, y = allowed_ppg, label = team_abbreviation_home)) +
   geom_point(size=1) + # Point for exact position
   geom_text_repel(size = 3) +  # Scatter plot with points
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
@@ -143,7 +143,7 @@ graph_team_rating = function(data){
        x = "Offensive Rating",
        y = "Defensive Rating",
        color = "Team") +
-  theme_minimal()
+    theme_minimal()
   return(p)
 }
 
@@ -181,7 +181,7 @@ three_pointer_stat = function(df, year){
 }
 
 graph_three_rating = function(data){
-  p = ggplot(temp, aes(x = fg3a_pg, y = fg3_pct, label = team_abbreviation_home)) +
+  p = ggplot(data, aes(x = fg3a_pg, y = fg3_pct, label = team_abbreviation_home)) +
   geom_point(size=1) + # Point for exact position
   geom_text_repel(size = 3) +  # Scatter plot with points
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
