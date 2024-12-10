@@ -1,5 +1,6 @@
 library(shiny)
 library(dplyr)
+library(stringr)
 library(ggplot2)
 library(knitr)
 library(bslib)
@@ -321,7 +322,7 @@ server <- function(input, output, session) {
     rownames = TRUE
   )
   
-  # render 3p% plot
+  # render league-wide plot
   output$season_stats_plot <- renderPlot({
     averages <- filtered_averages() # get filtered and averaged data
     
@@ -330,7 +331,7 @@ server <- function(input, output, session) {
     } else if(input$league_graph=="3-Point"){
       graph_three_rating(three_pointer_stat(nba_data,as.numeric(input$season)))
     }  
-  } )
+  } ) |> bindEvent(c(input$show_stats,input$league_graph))
   
   # render time series plot for team field goal percentage
   output$team_3p_time_series <- renderPlot({
