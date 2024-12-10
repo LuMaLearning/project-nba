@@ -2,11 +2,26 @@ library(shiny)
 library(dplyr)
 library(ggplot2)
 library(knitr)
+library(bslib)
 
 # import data and functions from project.qmd file
 source(
   purl("project.qmd", output = tempfile(), quiet = TRUE)
 )
+
+make_link_column = function(df, type_name) {
+  function(i) {
+    layout_columns(
+      actionLink(inputId = paste0(type_name, "-game", i),
+                 label = if (!str_detect(type_name, "playoff")) {
+                   p(df$game_name[i])
+                 } else {
+                   p(paste0("Game ", i, df$game_name[i]))
+                 }
+      )
+    )
+  }
+}
 
 # define UI for the app
 ui <- fluidPage(
@@ -99,6 +114,41 @@ ui <- fluidPage(
                background-color: #f1f1f1;
              }"
           ))
+        ),
+        
+        # tab displaying team schedule
+        tabPanel(
+          title = "Team Schedule",
+          h2("The Current Season"),
+          uiOutput("current_szn"),
+          fluidRow(
+            column(
+              width = 6,
+              h4("Regular Season"),
+              uiOutput("regular")
+            ),
+            column(
+              width = 6,
+              h4("Playoffs"),
+              uiOutput("playoffs")
+            )
+          ),
+          h2("The Next Season"),
+          uiOutput("next_szn"),
+          fluidRow(
+            column(
+              width = 12,
+              h4("Preseason"),
+              uiOutput("pre")
+            )
+          ),
+          fluidRow(
+            column(
+              width = 12,
+              h4("Regular Season"),
+              uiOutput("regular_new")
+            )
+          )
         )
       )
     )
@@ -107,6 +157,7 @@ ui <- fluidPage(
 
 # define app server function
 server <- function(input, output, session) {
+
   # update team options based on selected season
   observeEvent(input$season, {
     # only proceed if a season has been entered in input
@@ -128,9 +179,78 @@ server <- function(input, output, session) {
   
   # reactive expression to filter and average the 3-point percentages based on the selected season
   filtered_averages <- eventReactive(input$show_stats, {
+
     # continue only if season has been entered
     if (input$season != "") {
       filter_and_average_fg3(nba_data, input$season) # call 3p% function with season input
+      if (input$team != "") {
+        req(input$season, input$team)
+        
+        games = reactiveValues(
+          observers = list()
+        )
+        
+        purrr::walk(games$observers, ~ .x$destroy())
+        output$links = NULL
+        
+        df = get_games_for_seasonteam(nba_data, input$season, input$team)
+
+        pre = df$`Pre Season`
+        reg_past = df$`Regular Past Season`
+        reg_next = df$`Regular Next Season`
+        plof = df$Playoffs
+        pregame_links = {
+          if (is.null(pre)) {
+            p("No games during the pre-season.")
+          } else {
+            purrr::map(seq_len(nrow(pre)), make_link_column(pre, 'pre'))
+          }
+        }
+        
+        regular_past_links = {
+          if (is.null(reg_past)) {
+            p("No games during the regular season.")
+          } else {
+            purrr::map(seq_len(nrow(reg_past)), make_link_column(reg_past, 'reg-past'))
+          }
+        }
+        
+        regular_next_links = {
+          if (is.null(reg_next)) {
+            p("No games during the regular season.")
+          } else {
+            purrr::map(seq_len(nrow(reg_next)), make_link_column(reg_next, 'reg-next'))
+          }
+        }
+        
+        playoffs_links = {
+          if (is.null(plof) || length(names(plof)) == 0) {
+            p(paste0(input$team, " did not make the playoffs!"))
+          } else {
+            teams = names(plof)
+            print(teams)
+            purrr::map(seq_len(length(teams)), \(team_i) {
+              df.playoff = plof[[teams[team_i]]]
+              list(
+                h6(teams[team_i]),
+                purrr::map(seq_len(nrow(df.playoff)),
+                          make_link_column(df.playoff, paste0(teams[team_i], '-playoff')))
+              )
+            })
+          }
+        }
+        yr = as.integer(input$season)
+        output$regular = renderUI(regular_past_links)
+        output$regular_new = renderUI(regular_next_links)
+        output$pre = renderUI(pregame_links)
+        output$playoffs = renderUI(playoffs_links)
+        output$current_szn = renderUI(
+          list(h3(paste0("(", yr - 1, '-', yr, ")")))
+        )
+        output$next_szn = renderUI(
+          list(h3(paste0("(", yr, '-', yr + 1, ")")))
+        )
+      }
     }
   })
   

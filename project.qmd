@@ -75,6 +75,49 @@ year_to_filter <- 2005
 team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
 ```
 
+```{r}
+library(lubridate)
+
+get_games_for_seasonteam = function(data, season, team) {
+  supported_types = c("Regular Season", "Playoffs", "Pre Season")
+  newdata = data |> 
+    mutate(game_date = as.POSIXlt(game_date)) |>
+    filter(year(game_date) == season & 
+           (team_abbreviation_away == team | team_abbreviation_home == team)) |>
+    mutate(opponent = ifelse(team_abbreviation_home == team, team_name_away,
+                             team_name_home),
+           game_name = paste0(ifelse(season_type == "Playoffs", "", opponent),
+                              " (", ifelse(team_abbreviation_home == team, 
+                                           "HOME", "AWAY"), ' — ', 
+                              month(game_date, label = TRUE, abbr = FALSE), " ",
+                              day(game_date), ", ", year(game_date), ')')) 
+  result = map(supported_types, 
+               function(type) {
+                 if(type %in% unique(newdata$season_type)) {
+                   res = newdata |> subset(season_type == type) 
+                   if (type == 'Playoffs') {
+                     playoff.opponents = unique(res$opponent)
+                     pos = map(playoff.opponents,
+                            function(opp) {
+                              res |> subset(opponent == opp)
+                            })
+                     names(pos) = playoff.opponents
+                     return(pos)
+                   } 
+                   return(res)
+                 }
+               }
+           )
+  names(result) = supported_types
+  result$`Regular Next Season` = result$`Regular Season` |> 
+    filter(month(game_date) >= 8)
+  result$`Regular Past Season` = result$`Regular Season` |> 
+    filter(month(game_date) < 8)
+  result$`Regular Season` = NULL
+  return(result)
+}
+get_games_for_seasonteam(nba_data, 2022, 'ATL')
+```
 
 ```{r data-wrangling, include = FALSE}
 
