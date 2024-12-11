@@ -60,7 +60,6 @@ display_schedule_gamestats = function(input, output, session) {
         p("No games found for the playoffs.")
       } else {
         teams = names(plof)
-        print(teams)
         purrr::map(seq_len(length(teams)), \(team_i) {
           df.playoff = plof[[teams[team_i]]]
           list(h6(teams[team_i]),
@@ -148,7 +147,7 @@ display_schedule_gamestats = function(input, output, session) {
 }
   
   # define UI for the app
-  ui <- fluidPage(
+  ui = fluidPage(
     
     # Add custom CSS to style the sidebar panel
     tags$head(
@@ -306,9 +305,9 @@ display_schedule_gamestats = function(input, output, session) {
   }
   
   # define app server function
-  server <- function(input, output, session) {
-    logo_path <- reactiveVal(NULL)
-    show_results <- reactiveVal(FALSE)
+  server = function(input, output, session) {
+    logo_path = reactiveVal(NULL)
+    show_results = reactiveVal(FALSE)
     
     observeEvent(input$team, {
       #display_schedule_gamestats(input, output, session)
@@ -317,7 +316,7 @@ display_schedule_gamestats = function(input, output, session) {
       
       if (input$team != "") {
         # Dynamically construct the file path for the selected team
-        path <- file.path("finalized_logos", paste0(input$team, ".gif"))
+        path = file.path("finalized_logos", paste0(input$team, ".gif"))
         logo_path(path)  # Update the reactive value
       } else {
         # Set a default or empty value if no team is selected
@@ -381,7 +380,7 @@ display_schedule_gamestats = function(input, output, session) {
         
         if (show_results()) {
           output$season_stats_plot = renderPlot({
-            averages <- filter_and_average_fg3(nba_data, input$season)
+            averages = filter_and_average_fg3(nba_data, input$season)
             # get filtered and averaged data
             
             if (input$league_graph == "Offense/Defense") {
@@ -392,14 +391,14 @@ display_schedule_gamestats = function(input, output, session) {
           })
           
           # render table for points per game
-          output$top_5_points <- renderUI(
+          output$top_5_points = renderUI(
             list(
               h4("Top 5 Players by PPG"),
               renderTable({
-                points <- get_top5_ppg_for_team_and_season(player_data_transformed, 
+                points = get_top5_ppg_for_team_and_season(player_data_transformed, 
                                                            input$team, input$season)
                 if (!is.null(points)) {
-                  colnames(points) <- c("Player Name", "Points/g")
+                  colnames(points) = c("Player Name", "Points/g")
                   points
                 }
               }, rownames = TRUE)
@@ -407,16 +406,16 @@ display_schedule_gamestats = function(input, output, session) {
           )
           
           # render table for rebounds per game
-          output$top_5_rebounds <- renderUI(
+          output$top_5_rebounds = renderUI(
             
             list(
               h4("Top 5 Players by RPG"),
               renderTable({
-                rebounds <- get_top5_rpg_for_team_and_season(player_data_transformed, 
+                rebounds = get_top5_rpg_for_team_and_season(player_data_transformed, 
                                                              input$team, input$season)
                 
                 if (!is.null(rebounds)) {
-                  colnames(rebounds) <- c("Player Name", "Rebounds/g")
+                  colnames(rebounds) = c("Player Name", "Rebounds/g")
                   rebounds
                 }
               }, rownames = TRUE)
@@ -424,15 +423,15 @@ display_schedule_gamestats = function(input, output, session) {
           )
           
           # render table for assists per game
-          output$top_5_assists <- renderUI(
+          output$top_5_assists = renderUI(
             list(
               h4("Top 5 Players by APG"),
               renderTable({
-                assists <- get_top5_apg_for_team_and_season(player_data_transformed, 
+                assists = get_top5_apg_for_team_and_season(player_data_transformed, 
                                                             input$team, input$season)
                 
                 if (!is.null(assists)) {
-                  colnames(assists) <- c("Player Name", "Assists/g")
+                  colnames(assists) = c("Player Name", "Assists/g")
                   assists
                 }
               }, rownames = TRUE)
@@ -440,8 +439,8 @@ display_schedule_gamestats = function(input, output, session) {
           )
               
           # render time series plot for team field goal percentage
-          output$team_3p_time_series <- renderPlot({
-            games_data <- team_fgp_per_game(nba_data, input$season, input$team)
+          output$team_3p_time_series = renderPlot({
+            games_data = team_fgp_per_game(nba_data, input$season, input$team)
             
             if (!is.null(games_data) && nrow(games_data) > 0) {
               ggplot(games_data, aes(x = as.Date(game_date), y = fg_pct)) +
