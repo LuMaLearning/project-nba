@@ -43,7 +43,7 @@ if (!dir.exists(dir_path)) {
 }
 
 for (i in seq_along(team_data$logo_url)) {
-  file_name <- paste0(output_folder, "/", gsub(" ", "_", team_data$team_name[i]), ".gif")
+  file_name <- paste0(dir_path, "/", gsub(" ", "_", team_data$team_name[i]), ".gif")
   tryCatch({
     download.file(team_data$logo_url[i], file_name, mode = "wb")
     cat("Downloaded:", file_name, "\n")
