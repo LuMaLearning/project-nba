@@ -359,7 +359,13 @@ display_schedule_gamestats = function(input, output, session) {
         
         output$full_team_name = renderUI(
           {
-            return(p(input$team))
+            full_name = nba_data |>
+              filter(grepl(paste0(input$season, "$"), as.character(season_id)),
+                     team_abbreviation_home == input$team) |>
+              select(team_name_home) |>
+              slice(1) |>
+              as.character()
+            return(p(full_name))
           }
         )
         output$team_logo = renderImage({
