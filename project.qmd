@@ -58,6 +58,14 @@ We wrote several function to prepare the data for output in the app:
   
 The `team_rating`, `three_pointer_stat`, and `team_fgp_per_game` functions return data frames that we use for visualization in our app. The other functions above prepare data directly to be rendered in the app. 
 
+## Scraping Team Logos
+
+We wrote a function to download team logo images from a website that has current and past teams. Not only is it an easier way to download image links, but NBA teams do change from time to time, and web-scraping offers a robust way to download new team logos. For example, there are talks/speculation about expansion teams in Las Vegas or Seattle. The script saves the logos in a separate folder.
+
+## Makefile
+
+We wrote a makefile to tie together the various inputs and files together to make it simple to run understand how the dependencies tie into the final Shiny app.
+
 ## Producing Visualizations
 
 We wrote two functions to produce visualizations in the app. The `graph_team_rating` and `graph_three_rating` functions return the graphs in the League-Wide Stats tab of the app. 
