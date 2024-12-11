@@ -1,6 +1,7 @@
 # Load required libraries
 library(rvest)
 library(dplyr)
+library(purrr)
 
 # URL of the website to scrape
 url <- "https://www.sportslogos.net/teams/list_by_league/6/National_Basketball_Association/NBA/logos/" 
@@ -43,7 +44,9 @@ if (!dir.exists(output_folder)) {
 }
 
 for (i in seq_along(team_data$logo_url)) {
-  file_name <- paste0(dir_path, "/", gsub(" ", "_", team_data$team_name[i]), ".gif")
+  file_name <- paste0(output_folder, "/", gsub(" ", "_", team_data$team_name[i]), ".gif")
+  
+  # Code from ChatGPT and HW4
   tryCatch({
     download.file(team_data$logo_url[i], file_name, mode = "wb")
     cat("Downloaded:", file_name, "\n")
@@ -51,3 +54,4 @@ for (i in seq_along(team_data$logo_url)) {
     cat("Failed to download:", team_data$logo_url[i], "\nError:", e$message, "\n")
   })
 }
+
