@@ -34,12 +34,12 @@ team_data = rbind(team_data,past_team_data)
 print(team_data)
 
 # Download the logo images (optional)
-dir_path <- "logos"
-if (!dir.exists(dir_path)) {
-  dir.create(dir_path)
-  cat("Directory created:", dir_path, "\n")
+output_folder <- "logos"
+if (!dir.exists(output_folder)) {
+  dir.create(output_folder)
+  cat("Directory created:", output_folder, "\n")
 } else {
-  cat("Directory already exists:", dir_path, "\n")
+  cat("Directory already exists:", output_folder, "\n")
 }
 
 for (i in seq_along(team_data$logo_url)) {
