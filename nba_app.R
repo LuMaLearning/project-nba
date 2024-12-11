@@ -1,5 +1,6 @@
 library(shiny)
 library(dplyr)
+library(stringr)
 library(ggplot2)
 library(knitr)
 library(bslib)
@@ -50,6 +51,7 @@ ui <- fluidPage(
       # UI output for displaying stats
       uiOutput("stats")
     ),
+    
     mainPanel(
       tabsetPanel(
         # tab to display a plot of league-wide season stats
@@ -141,6 +143,17 @@ ui <- fluidPage(
         )
       )
     )
+  ),
+  # Place the logo and use manual CSS for alignment
+  tags$div(
+    style = "
+      position: absolute; 
+      left: 80px; 
+      bottom: 200px; 
+      width: 20%; 
+      text-align: center; 
+      padding-top: 5px;",
+    imageOutput("team_logo")
   )
 )
 
@@ -257,6 +270,37 @@ server <- function(input, output, session) {
     }
   })
   
+  
+  # Create a reactive value to control when the logo is displayed
+  logo_path <- reactiveVal(NULL)
+  
+  # Update the logo path when the "Show Season Stats" button is clicked
+  observeEvent(input$show_stats, {
+    if (!is.null(input$team)) {
+      # Dynamically construct the file path for the selected team
+      path <- file.path("finalized_logos", paste0(input$team, ".gif"))
+      logo_path(path)  # Update the reactive value
+    } else {
+      # Set a default or empty value if no team is selected
+      logo_path(NULL)
+    }
+  })
+  
+  # Render the image based on the reactive logo path
+  output$team_logo <- renderImage({
+    req(logo_path())  # Ensure the logo path is set before rendering
+    
+    list(
+      src = logo_path(),
+      contentType = "image/gif",
+      alt = paste(input$team, "logo")
+    )
+  }, deleteFile = FALSE)
+  
+  
+  
+  
+  
   # reactive expression to filter and average the 3-point percentages based on the selected season
   filtered_averages <- eventReactive(input$show_stats, {
 
@@ -334,7 +378,7 @@ server <- function(input, output, session) {
     rownames = TRUE
   )
   
-  # render 3p% plot
+  # render league-wide plot
   output$season_stats_plot <- renderPlot({
     averages <- filtered_averages() # get filtered and averaged data
     
@@ -343,7 +387,7 @@ server <- function(input, output, session) {
     } else if(input$league_graph=="3-Point"){
       graph_three_rating(three_pointer_stat(nba_data,as.numeric(input$season)))
     }  
-  } )
+  } ) |> bindEvent(c(input$show_stats,input$league_graph))
   
   # render time series plot for team field goal percentage
   output$team_3p_time_series <- renderPlot({
