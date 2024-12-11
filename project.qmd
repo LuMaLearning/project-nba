@@ -78,21 +78,32 @@ team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
 ```{r}
 library(lubridate)
 
+get_last_game = function(data, yr) {
+  res = data |> 
+    mutate(game_date = as.Date(game_date)) |> 
+    filter(year(game_date) == yr & season_type == 'Playoffs') |>
+    select(game_date) |> top_n(1)
+  return(ifelse(length(res$game_date) == 0, Sys.Date(), res$game_date))
+}
+
 get_games_for_seasonteam = function(data, season, team) {
   supported_types = c("Regular Season", "Playoffs", "Pre Season")
   newdata = data |> 
-    mutate(game_date = as.POSIXlt(game_date)) |>
-    filter(year(game_date) == season & 
+    mutate(game_date = as.Date(game_date)) |>
+    filter(str_detect(as.character(season_id), as.character(season)) & 
            (team_abbreviation_away == team | team_abbreviation_home == team)) |>
-    mutate(opponent = ifelse(team_abbreviation_home == team, team_name_away,
+    mutate(team_name = ifelse(team_abbreviation_home == team, team_name_home, 
+                         team_name_away),
+           opponent = ifelse(team_abbreviation_home == team, team_name_away,
                              team_name_home),
            game_name = paste0(ifelse(season_type == "Playoffs", "", opponent),
                               " (", ifelse(team_abbreviation_home == team, 
                                            "HOME", "AWAY"), ' — ', 
                               month(game_date, label = TRUE, abbr = FALSE), " ",
-                              day(game_date), ", ", year(game_date), ')')) 
+                              day(game_date), ", ", year(game_date), ')'))
   result = map(supported_types, 
                function(type) {
+                 print(unique(newdata$season_type))
                  if(type %in% unique(newdata$season_type)) {
                    res = newdata |> subset(season_type == type) 
                    if (type == 'Playoffs') {
@@ -109,15 +120,55 @@ get_games_for_seasonteam = function(data, season, team) {
                }
            )
   names(result) = supported_types
-  result$`Regular Next Season` = result$`Regular Season` |> 
-    filter(month(game_date) >= 8)
-  result$`Regular Past Season` = result$`Regular Season` |> 
-    filter(month(game_date) < 8)
-  result$`Regular Season` = NULL
-  return(result)
-}
-get_games_for_seasonteam(nba_data, 2022, 'ATL')
+  return(list(by.sub = result, all = newdata))
+} 
+results = get_games_for_seasonteam(nba_data, 2000, 'LAL')
 ```
+
+```{r}
+library(dplyr)
+library(tidyr)
+
+summarize_game_stat <- function(data, gid) {
+  # Filter and reshape data
+  pre <- data |> 
+    filter(game_id == gid) |>
+    select(contains("home"), contains("away"), 
+           -contains('id'), -contains('matchup'), -contains('wl')) |>
+    mutate(across(contains("home") | contains("away"), as.character)) |>
+    pivot_longer(cols = c(contains("team"), matches("(.*)_(.*)$")),
+                 names_to = c("stat", "team"), names_pattern = "(.*)_(.*)$",
+                 values_to = 'value') |>
+    pivot_wider(names_from = 'stat') |>
+    mutate(across(contains("pct"), as.numeric),
+           `Field Goals (Made/Attempted)` = sprintf("%s/%s (%.1f%%)", fgm, fga, fg_pct * 100),
+           `3 Pointers (Made/Attempted)`  = sprintf("%s/%s (%.1f%%)", fg3m, fg3a, fg3_pct * 100),
+           `Free Throws (Made/Attempted)` = sprintf("%s/%s (%.1f%%)", ftm, fta, ft_pct * 100),
+           `Rebounds (Offensive-Defensive)` = sprintf("%s-%s (%s)", oreb, dreb, reb)) |>
+    select(-c(fgm:reb, plus_minus)) |>
+    rename(Assists = ast, Steals = stl, Blocks = blk, Turnovers = tov, `Personal Fouls` = pf)
+
+  # Final score
+  final_score <- pre |> 
+    select(Team = team_abbreviation, Points = pts) |>
+    pivot_wider(names_from = 'Team', values_from = 'Points')
+  
+  # Add Team column before pivot_longer
+  stats <- pre |> 
+    mutate(Team = sprintf("%s (%s)", team_name, team_abbreviation)) |>
+    pivot_longer(cols = -c(team_name, team_abbreviation, pts, Team, team), 
+                 names_to = "Statistic", values_to = "Result") |>
+    select(-c(team_abbreviation:pts)) |>
+    pivot_wider(-team, names_from = "Team", values_from = "Result")
+  
+  list(final = final_score, stats = stats)
+}
+
+# Example call
+tables = summarize_game_stat(results$all, as.integer("20000012"))
+
+```
+
 
 ```{r data-wrangling, include = FALSE}
 

@@ -9,16 +9,15 @@ source(
   purl("project.qmd", output = tempfile(), quiet = TRUE)
 )
 
-make_link_column = function(df, type_name) {
+make_link_column = function(df) {
   function(i) {
     layout_columns(
-      actionLink(inputId = paste0(type_name, "-game", i),
-                 label = if (!str_detect(type_name, "playoff")) {
+      actionLink(inputId = paste0("game", df$game_id[i]),
+                 label = if (df$season_type[i] != 'Playoffs') {
                    p(df$game_name[i])
                  } else {
                    p(paste0("Game ", i, df$game_name[i]))
-                 }
-      )
+                 })
     )
   }
 }
@@ -118,9 +117,15 @@ ui <- fluidPage(
         
         # tab displaying team schedule
         tabPanel(
-          title = "Team Schedule",
-          h2("The Current Season"),
+          title = "Team Schedule and Game Statistics",
           uiOutput("current_szn"),
+          fluidRow(
+            column(
+              width = 12,
+              h4("Preseason"),
+              uiOutput("pre")
+            )
+          ),
           fluidRow(
             column(
               width = 6,
@@ -132,22 +137,6 @@ ui <- fluidPage(
               h4("Playoffs"),
               uiOutput("playoffs")
             )
-          ),
-          h2("The Next Season"),
-          uiOutput("next_szn"),
-          fluidRow(
-            column(
-              width = 12,
-              h4("Preseason"),
-              uiOutput("pre")
-            )
-          ),
-          fluidRow(
-            column(
-              width = 12,
-              h4("Regular Season"),
-              uiOutput("regular_new")
-            )
           )
         )
       )
@@ -155,12 +144,103 @@ ui <- fluidPage(
   )
 )
 
+display_schedule_gamestats = function(input, output, session) {
+  if (input$season != "" && input$team != "") {
+      req(input$season, input$team)
+      
+      games = reactiveValues(
+        observers = list()
+      )
+      
+      purrr::walk(games$observers, ~ .x$destroy())
+      output$links = NULL
+      
+      df = get_games_for_seasonteam(nba_data, input$season, input$team)
+      
+      pre = df$by.sub$`Pre Season`
+      reg = df$by.sub$`Regular Season`
+      plof = df$by.sub$Playoffs
+      all_df = df$all
+      
+      pregame_links = {
+        if (is.null(pre)) {
+          p("No games found for the pre-season.")
+        } else {
+          purrr::map(seq_len(nrow(pre)), make_link_column(pre))
+        }
+      }
+      
+      regular_links = {
+        if (is.null(reg)) {
+          p("No games found for the regular season.")
+        } else {
+          purrr::map(seq_len(nrow(reg)), make_link_column(reg))
+        }
+      }
+      
+      playoffs_links = {
+        if (is.null(plof) || length(names(plof)) == 0) {
+          p("No games found for the playoffs.")
+        } else {
+          teams = names(plof)
+          print(teams)
+          purrr::map(seq_len(length(teams)), \(team_i) {
+            df.playoff = plof[[teams[team_i]]]
+            list(
+              h6(teams[team_i]),
+              purrr::map(seq_len(nrow(df.playoff)), make_link_column(df.playoff))
+            )
+          })
+        }
+      }
+      
+      yr = as.integer(input$season)
+      output$regular = renderUI(regular_links)
+      output$pre = renderUI(pregame_links)
+      output$playoffs = renderUI(playoffs_links)
+      output$current_szn = renderUI(
+        list(h2(paste0("The ", yr, '-', yr + 1, " Season for  ", input$team)))
+      )
+      
+      
+      games$observers = purrr::map(
+        seq_len(nrow(all_df)), 
+        function(i) {
+          label = paste0("game", all_df$game_id[i])
+          
+          observeEvent(input[[label]], {
+            tables = summarize_game_stat(all_df, all_df$game_id[i])
+            final.score = tables$final
+            teams = colnames(tables$final)
+            output$table = renderTable(tables$stats)
+            output$final = renderTable(tables$final)
+            
+            showModal(modalDialog(
+              title = all_df$game_name[i],
+              div(
+                style = "display: flex; justify-content: center; 
+                           align-items: center; text-align: center;",
+                tableOutput("final")
+              ),
+              tableOutput("table"),
+              easyClose = TRUE,
+              footer = NULL
+            ))
+          }, ignoreInit = TRUE)
+        }
+      )
+    }
+  }
+
+
 # define app server function
 server <- function(input, output, session) {
-
+  observeEvent(input$team, display_schedule_gamestats(input, output, session))
+  
   # update team options based on selected season
   observeEvent(input$season, {
     # only proceed if a season has been entered in input
+    display_schedule_gamestats(input, output, session)
     if (input$season != "") {
       # filter data based on the selected season and extract unique team abbreviations
       filtered_teams <- nba_data |>
@@ -183,76 +263,9 @@ server <- function(input, output, session) {
     # continue only if season has been entered
     if (input$season != "") {
       filter_and_average_fg3(nba_data, input$season) # call 3p% function with season input
-      if (input$team != "") {
-        req(input$season, input$team)
-        
-        games = reactiveValues(
-          observers = list()
-        )
-        
-        purrr::walk(games$observers, ~ .x$destroy())
-        output$links = NULL
-        
-        df = get_games_for_seasonteam(nba_data, input$season, input$team)
-
-        pre = df$`Pre Season`
-        reg_past = df$`Regular Past Season`
-        reg_next = df$`Regular Next Season`
-        plof = df$Playoffs
-        pregame_links = {
-          if (is.null(pre)) {
-            p("No games during the pre-season.")
-          } else {
-            purrr::map(seq_len(nrow(pre)), make_link_column(pre, 'pre'))
-          }
-        }
-        
-        regular_past_links = {
-          if (is.null(reg_past)) {
-            p("No games during the regular season.")
-          } else {
-            purrr::map(seq_len(nrow(reg_past)), make_link_column(reg_past, 'reg-past'))
-          }
-        }
-        
-        regular_next_links = {
-          if (is.null(reg_next)) {
-            p("No games during the regular season.")
-          } else {
-            purrr::map(seq_len(nrow(reg_next)), make_link_column(reg_next, 'reg-next'))
-          }
-        }
-        
-        playoffs_links = {
-          if (is.null(plof) || length(names(plof)) == 0) {
-            p(paste0(input$team, " did not make the playoffs!"))
-          } else {
-            teams = names(plof)
-            print(teams)
-            purrr::map(seq_len(length(teams)), \(team_i) {
-              df.playoff = plof[[teams[team_i]]]
-              list(
-                h6(teams[team_i]),
-                purrr::map(seq_len(nrow(df.playoff)),
-                          make_link_column(df.playoff, paste0(teams[team_i], '-playoff')))
-              )
-            })
-          }
-        }
-        yr = as.integer(input$season)
-        output$regular = renderUI(regular_past_links)
-        output$regular_new = renderUI(regular_next_links)
-        output$pre = renderUI(pregame_links)
-        output$playoffs = renderUI(playoffs_links)
-        output$current_szn = renderUI(
-          list(h3(paste0("(", yr - 1, '-', yr, ")")))
-        )
-        output$next_szn = renderUI(
-          list(h3(paste0("(", yr, '-', yr + 1, ")")))
-        )
-      }
     }
   })
+  
   
   # reactive for top 5 points per game
   top_5_points <- eventReactive(input$show_stats, {
