@@ -218,23 +218,25 @@ team_rating = function(df, year){
            total_points_allowed = total_points_allowed.x+total_points_allowed.y,
            total_games = total_home_games+total_away_games,
            ppg = total_points/total_games,
-           allowed_ppg = total_points_allowed/total_games) |>
-    select(team_abbreviation_home,team_id,total_games,ppg,allowed_ppg) |>
+           allowed_ppg = total_points_allowed/total_games,
+           ppg_diff = ppg-allowed_ppg) |>
+    select(team_abbreviation_home,team_id,total_games,ppg,allowed_ppg,ppg_diff) |>
     filter(!is.na(ppg))
   
   return(total)
 }
 
 graph_team_rating = function(data){
-  p = ggplot(data, aes(x = ppg, y = allowed_ppg, label = team_abbreviation_home)) +
+  p = ggplot(data, aes(x = ppg, y = allowed_ppg, label = team_abbreviation_home, color=ppg_diff)) +
   geom_point(size=1) + # Point for exact position
   geom_text_repel(size = 3) +  # Scatter plot with points
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
   labs(title = "Total Points Scored vs. Total Points Allowed",
        x = "Offensive Rating",
        y = "Defensive Rating",
-       color = "Team") +
-    theme_minimal()
+       color = "Point Differential per Game") +
+    theme_minimal() +
+    scale_color_gradient2(high = "green",mid="gray", low = "red",midpoint=0)  # Color gradient from green (negative) to red (positive)
   return(p)
 }
 
@@ -267,19 +269,19 @@ three_pointer_stat = function(df, year){
            fg3a = fg3a.x+fg3a.y,
            fg3a_pg = (fg3a)/(total_games.x+total_games.y),
            fg3_pct = fg3m/fg3a) |>
-    select(team_abbreviation_home,team_id,fg3a_pg,fg3_pct)
+    select(team_abbreviation_home,team_id,fg3a_pg,fg3_pct,fg3m)
   return(total)
 }
 
 graph_three_rating = function(data){
-  p = ggplot(data, aes(x = fg3a_pg, y = fg3_pct, label = team_abbreviation_home)) +
+  p = ggplot(data, aes(x = fg3a_pg, y = fg3_pct, label = team_abbreviation_home,color = fg3m)) +
   geom_point(size=1) + # Point for exact position
   geom_text_repel(size = 3) +  # Scatter plot with points
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "black") +  # Add x = y line
   labs(title = "Three Point Efficiency and Volume",
        x = "3 Point Volume",
        y = "3 Point Percentage",
-       color = "Team") +
+       color = "Made Threes") +
   theme_minimal()
   return(p)
 }
