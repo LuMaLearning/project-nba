@@ -1,5 +1,5 @@
 ---
-title: "Your title here"
+title: "NBA App"
 subtitle: "Sta 523 - Final Project"
 format: 
   html:
