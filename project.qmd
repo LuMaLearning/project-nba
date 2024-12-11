@@ -14,15 +14,21 @@ author:
 
 ## Goal
 
-The goal of this project is to create a Shiny app that allows users to explore data about the performance of NBA teams from the year 2000 to the present. Our app allows users to select a year and a team and generate graphs and tables about the team and the league during that season. 
+The goal of this project is to create a Shiny app that allows users to explore data about the performance of NBA teams from the 2000 - 2001 season to the 2022 - 2023 season. Our app allows users to select a year and a team and generate graphs and tables about the team and the league during that season. 
 
-The output of the app displays in three tabs. The first tab has League-Wide Stats, where users can toggle between a graph of the Offensive Rating vs. Defensive Rating (Total Points Scored vs. Total Points Allowed) and the 3-point Volume vs. 3-point Percentage (Three Point Efficiency and Volume). 
+The output of the app displays in three tabs. The first tab is the team schedule, which displays a link for each game that that team played in the selected calender year. When the user clicks on the link for a game, a modal window with the box stats for that game appears.
 
-The second tab has statistics about the chosen team. We output three tables that display the top five players from the team in points-per-game, rebounds-per-game, and assists-per-game. The fourth output on the tab is a line graph of the Game to Game Field Goal Percentage for that team in that season. 
+The second tab has League-Wide Stats, where users can toggle between a graph of the Offensive Rating vs. Defensive Rating (Total Points Scored vs. Total Points Allowed) and the 3-point Volume vs. 3-point Percentage (Three Point Efficiency and Volume). The points on the Offense/Defense graph are colored by the average point differential per game and the points on the 3-Point graph are colored by the number of made three-point throws over the course of the season. 
 
-The third tab is the team schedule, which displays a link for each game that that team played in the selected calender year. 
+The third tab has statistics about the chosen team. We output three tables that display the top five players from the team in points-per-game, rebounds-per-game, and assists-per-game. The fourth output on the tab is a line graph of the Game to Game Field Goal Percentage for that team in that season. 
+
+Our app helps basketball fans interactively explore data about their favorite teams!
 
 ## The Data
+
+The data for our app comes from the [NBA Database](https://www.kaggle.com/datasets/wyattowalsh/basketball/data) database on Kaggle.com, which contains data about all NBA basketball games since the league's founding in 1946. The NBA Database is a SQLite Database that is updated daily to reflect the most recent NBA games.  
+
+We chose to download the relevant data for our app instead of accessing it through the SQLite database. We downloaded the game file as a csv to use in our app. The game file contains data about each game in each season. We also downloaded player data from the [NBA Players](https://www.kaggle.com/datasets/justinas/nba-players-data) database on Kaggle.com to identify player-specific statistics. 
 
 ## The App
 
@@ -66,6 +72,7 @@ cleaned_data = game_data |>
 
 write.csv(cleaned_data, "cleaned_game.csv", row.names = FALSE)  # Save to a new file
 ```
+
 
 ```{r setup, include = FALSE}
 library(tidyverse)
