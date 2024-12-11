@@ -40,7 +40,7 @@ library(dplyr)
 
 # Define the list of strings to filter out
 # These are exhibition games that the NBA played with non-NBA teams
-filter_strings <- c(
+filter_strings = c(
   'Milano Olimpia Milano', 'Madrid Real Madrid', 'Flamengo Flamengo', 
   'Barcelona FC Barcelona Lassa', 'Team Stephen', 'Team Giannis', 
   'Team Durant', 'Team LeBron', 'Bilbao Basket', 'Barcelona Regal FC',
@@ -55,10 +55,10 @@ filter_strings <- c(
 )
 
 # Read the CSV file
-game_data <- read.csv("game.csv")
+game_data = read.csv("game.csv")
 
 # Filter out rows containing the unwanted strings
-cleaned_data <- game_data %>%
+cleaned_data = game_data |>
   filter(
     !(team_name_home %in% filter_strings | team_name_away %in% filter_strings)
   )
@@ -70,8 +70,8 @@ write.csv(cleaned_data, "cleaned_game.csv", row.names = FALSE)  # Save to a new 
 ```{r setup, include = FALSE}
 library(tidyverse)
 library(ggrepel)
-nba_data <- read.csv("cleaned_game.csv")
-player_data <- read.csv("all_seasons.csv")
+nba_data = read.csv("cleaned_game.csv")
+player_data = read.csv("all_seasons.csv")
 ```
 
 ```{r}
@@ -127,9 +127,9 @@ results = get_games_for_seasonteam(nba_data, 2000, 'LAL')
 library(dplyr)
 library(tidyr)
 
-summarize_game_stat <- function(data, gid) {
+summarize_game_stat = function(data, gid) {
   # Filter and reshape data
-  pre <- data |> 
+  pre = data |> 
     filter(game_id == gid) |>
     select(contains("home"), contains("away"), 
            -contains('id'), -contains('matchup'), -contains('wl')) |>
@@ -147,12 +147,12 @@ summarize_game_stat <- function(data, gid) {
     rename(Assists = ast, Steals = stl, Blocks = blk, Turnovers = tov, `Personal Fouls` = pf)
 
   # Final score
-  final_score <- pre |> 
+  final_score = pre |> 
     select(Team = team_abbreviation, Points = pts) |>
     pivot_wider(names_from = 'Team', values_from = 'Points')
   
   # Add Team column before pivot_longer
-  stats <- pre |> 
+  stats = pre |> 
     mutate(Team = sprintf("%s (%s)", team_name, team_abbreviation)) |>
     pivot_longer(cols = -c(team_name, team_abbreviation, pts, Team, team), 
                  names_to = " ", values_to = "Result") |>
@@ -173,16 +173,16 @@ tables = summarize_game_stat(results$all, as.integer("20000012"))
 #starting year of the season not the ending year.
 #Ex. 1946 season runs from fall 1946 to spring 1947
 #Average Points
-filter_and_average_pts_home <- function(data, year) {
+filter_and_average_pts_home = function(data, year) {
   # Ensure the year is numeric and convert season_id to character
-  year <- as.character(year)
+  year = as.character(year)
   
   # Filter dataset for specified year
-  filtered_data <- data |>
+  filtered_data = data |>
     filter(grepl(paste0(year, "$"), as.character(season_id)))
   
   # Calculate the average fg3_pct_home for each team
-  averages <- filtered_data |>
+  averages = filtered_data |>
     group_by(team_abbreviation_home) |>
     summarise(avg_pts_home = mean(pts_home, na.rm = TRUE)) |>
     arrange(desc(avg_pts_home)) # Optional: sort by highest average
@@ -190,8 +190,8 @@ filter_and_average_pts_home <- function(data, year) {
   return(averages)
 }
 
-year_to_filter <- 2005
-team_averages <- filter_and_average_pts_home(nba_data, year_to_filter)
+year_to_filter = 2005
+team_averages = filter_and_average_pts_home(nba_data, year_to_filter)
 ```
 
 
@@ -290,12 +290,12 @@ graph_three_rating(temp)
 
 ```{r top5-lists}
 # get player data in correct season format 
-player_data_transformed <- player_data |>
+player_data_transformed = player_data |>
   mutate(season = substr(season, 1, 4))
 
 # function to extract top 5 ppg points per game team and season selected
-get_top5_ppg_for_team_and_season <- function(data, team, year) {
-  top5pts <- data |>
+get_top5_ppg_for_team_and_season = function(data, team, year) {
+  top5pts = data |>
     filter(team_abbreviation == team, season == year) |>
     arrange(desc(pts)) |>
     slice_head(n = 5) |>
@@ -304,8 +304,8 @@ get_top5_ppg_for_team_and_season <- function(data, team, year) {
 }
 
 # function to extract top 5 assists per game per team and season selected
-get_top5_apg_for_team_and_season <- function(data, team, year) {
-  top5ast <- data |>
+get_top5_apg_for_team_and_season = function(data, team, year) {
+  top5ast = data |>
     filter(team_abbreviation == team, season == year) |>
     arrange(desc(ast)) |>
     slice_head(n = 5) |>
@@ -314,8 +314,8 @@ get_top5_apg_for_team_and_season <- function(data, team, year) {
 }
 
 # function to extract top 5 rebounds per game per team and season selected
-get_top5_rpg_for_team_and_season <- function(data, team, year) {
-  top5reb <- data |>
+get_top5_rpg_for_team_and_season = function(data, team, year) {
+  top5reb = data |>
     filter(team_abbreviation == team, season == year) |>
     arrange(desc(reb)) |>
     slice_head(n = 5) |>
@@ -327,9 +327,9 @@ get_top5_rpg_for_team_and_season <- function(data, team, year) {
 
 ```{r fpg-per-game}
 # function to get list of games for team and season selected and field goal % for each game
-team_fgp_per_game <- function(data, year, team) {
-  year <- as.character(year)
-  team_games <- data |>
+team_fgp_per_game = function(data, year, team) {
+  year = as.character(year)
+  team_games = data |>
     filter(grepl(paste0(year, "$"), as.character(season_id))) |>
     filter(team_abbreviation_home == team | team_abbreviation_away == team) |>
     select(team_home = team_abbreviation_home, fg_pct_home, 
@@ -349,6 +349,6 @@ team_fgp_per_game <- function(data, year, team) {
   return(team_games)
 }
 
-team_games <- team_fgp_per_game(nba_data, 2005, "ATL")
+team_games = team_fgp_per_game(nba_data, 2005, "ATL")
 ```
 
