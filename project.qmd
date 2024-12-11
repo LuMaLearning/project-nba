@@ -412,6 +412,4 @@ team_games = team_fgp_per_game(nba_data, 2005, "ATL")
 
 + [NBA Players Data](https://www.kaggle.com/datasets/justinas/nba-players-data)
 
-+ ChatGPT Prompts:
-  
-  * 
++ ChatGPT
