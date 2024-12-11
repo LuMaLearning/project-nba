@@ -149,6 +149,16 @@ display_schedule_gamestats = function(input, output, session) {
   
   # define UI for the app
   ui <- fluidPage(
+    
+    # Add custom CSS to style the sidebar panel
+    tags$head(
+      tags$style(HTML("
+      .sidebar { 
+        background-color: white !important; 
+      }
+    "))
+    ),
+    
     titlePanel("NBA Season Summary"),
     sidebarLayout(
       sidebarPanel(
@@ -172,17 +182,29 @@ display_schedule_gamestats = function(input, output, session) {
         
         # action button to show stats for the selected season
         actionButton("show_stats", "Show Season Stats"),
-        uiOutput("error")
-        # UI output for displaying stats
+        uiOutput("error"),
+        
+        # Add spacing
+        br(),br(),br(),
+        
+        # UI output for displaying logo
+        tags$div(
+          style = "text-align: center;",
+          # Control the container's height,
+          imageOutput("team_logo", height = "50px")
+        ),
+        
+        br(),br(),
+
+        tags$div(
+          uiOutput("full_team_name"),
+          style = "text-align: center; margin-top: 20px;" # Center and add spacing
+        )
       ),
       
       mainPanel(
         uiOutput("team_name"),
-        tags$div(
-          style = "text-align: right; display: flex; align-items: center; margin-bottom: 20px; margin-top: -50px;",
-          # Control the container's height,
-          imageOutput("team_logo", height = "50px")
-        ),
+        
         tabsetPanel(
           # tab displaying team schedule
           tabPanel(
@@ -334,6 +356,11 @@ display_schedule_gamestats = function(input, output, session) {
           }
         )
         
+        output$full_team_name = renderUI(
+          {
+            return(p(input$team))
+          }
+        )
         output$team_logo = renderImage({
           req(logo_path())  # Ensure the logo path is set before rendering
           return(list(

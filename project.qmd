@@ -39,6 +39,7 @@ We use this section to define our functions and tidy the data for our app.
 library(dplyr)
 
 # Define the list of strings to filter out
+# These are exhibition games that the NBA played with non-NBA teams
 filter_strings <- c(
   'Milano Olimpia Milano', 'Madrid Real Madrid', 'Flamengo Flamengo', 
   'Barcelona FC Barcelona Lassa', 'Team Stephen', 'Team Giannis', 
@@ -71,27 +72,6 @@ library(tidyverse)
 library(ggrepel)
 nba_data <- read.csv("cleaned_game.csv")
 player_data <- read.csv("all_seasons.csv")
-
-#Average 3 point percentage
-filter_and_average_fg3 <- function(data, year) {
-  # Ensure the year is numeric and convert season_id to character
-  year <- as.character(year)
-  
-  # Filter dataset for specified year
-  filtered_data <- data |>
-    filter(grepl(paste0(year, "$"), as.character(season_id)))
-  
-  # Calculate the average fg3_pct_home for each team
-  averages <- filtered_data |>
-    group_by(team_abbreviation_home) |>
-    summarise(average_fg3_pct_home = mean(fg3_pct_home, na.rm = TRUE)) |>
-    arrange(desc(average_fg3_pct_home)) # Optional: sort by highest average
-  
-  return(averages)
-}
-
-year_to_filter <- 2005
-team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
 ```
 
 ```{r}
