@@ -198,7 +198,7 @@ server <- function(input, output, session) {
   observeEvent(input$show_stats, {
     if (!is.null(input$team)) {
       # Dynamically construct the file path for the selected team
-      path <- file.path("logos", paste0(input$team, ".gif"))
+      path <- file.path("finalized_logos", paste0(input$team, ".gif"))
       logo_path(path)  # Update the reactive value
     } else {
       # Set a default or empty value if no team is selected
