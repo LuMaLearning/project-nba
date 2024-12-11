@@ -236,7 +236,7 @@ graph_team_rating = function(data){
        y = "Defensive Rating",
        color = "Point Differential per Game") +
     theme_minimal() +
-    scale_color_gradient2(high = "green",mid="gray", low = "red",midpoint=0)  # Color gradient from green (negative) to red (positive)
+    scale_color_gradient2(high = "green",mid="#808080", low = "#FF0000",midpoint=0)  # Color gradient from green (negative) to red (positive)
   return(p)
 }
 
