@@ -16,11 +16,11 @@ author:
 
 The goal of this project is to create a Shiny app that allows users to explore data about the performance of NBA teams from the 2000 - 2001 season to the 2022 - 2023 season. Our app allows users to select a year and a team and dynamically generate visualizations and tables about the selected team and the league during that season. 
 
-The output of the app displays in three tabs. The Team Schedule and Game Statistics tab provides an interactive schedule of the selected team’s games for the chosen season, segmented into preseason, regular season, and playoff games. Using the get_games_for_season team function, the app filters and organizes game data, creating lists of games for each segment. Each game is linked to a modal popup, where detailed game statistics are displayed. The summarize_game_stat function processes the game data, presenting key metrics such as shooting percentages, rebounds, and assists in a user-friendly table format. Links to individual games are dynamically generated using the make_link_column helper function, enhancing user interactivity.
+The output of the app displays in three tabs. The Team Schedule and Game Statistics tab provides an interactive schedule of the selected team’s games for the chosen season, segmented into preseason, regular season, and playoff games. The app filters and organizes game data, creating lists of games for each segment. Each game is linked to a modal popup, where detailed game statistics are displayed. The app processes the game data, presenting key metrics such as shooting percentages, rebounds, and assists in a user-friendly table format. Links to individual games are dynamically generated using the make_link_column helper function, enhancing user interactivity.
 
 The League-Wide Stats tab provides users with scatter plots that offer a bird’s-eye view of team performance during the selected season. The first scatter plot displays Offensive Ratings (points scored per game) versus Defensive Ratings (points allowed per game), generated using the team_rating function, which aggregates team-level scoring and defensive metrics across the season. A color gradient based on point differential (offensive minus defensive ratings) is applied to highlight team performance. The second scatter plot, created with the three_pointer_stat function, shows 3-point shooting efficiency (percentage) versus volume (attempts per game), with color intensity representing total successful 3-pointers. These visualizations allow users to analyze team performance patterns and trends league-wide. 
 
-The Team Stats tab focuses on the user-selected team, offering a more granular view of its players and performance metrics. Three tables display the top five players on the team for the season in points per game, rebounds per game, and assists per game, generated using get_top5_ppg_for_team_and_season, get_top5_rpg_for_team_and_season, and get_top5_apg_for_team_and_season, respectively. These functions extract and rank player-level statistics from the cleaned player_data dataset. Additionally, a line graph shows the team’s game-to-game field goal percentage for the season, created using the team_fgp_per_game function. This time-series visualization helps users understand how the team’s shooting performance evolved over the season. 
+The Team Stats tab focuses on the user-selected team, offering a more granular view of its players and performance metrics. Three tables display the top five players on the team for the season in points per game, rebounds per game, and assists per game. Additionally, a line graph shows the team’s game-to-game field goal percentage for the season, created using the team_fgp_per_game function. This time-series visualization helps users understand how the team’s shooting performance evolved over the season. 
 
 Our app helps basketball fans interactively explore data about their favorite teams!
 
@@ -56,7 +56,11 @@ We wrote several function to prepare the data for output in the app:
   
   + The `team_fgp_per_game` function returns a data frame containing the selected team, the field goal percentage, and game_date for each game that the selected team played in the selected season. 
   
-The `team_rating`, `three_pointer_stat`, and `team_fgp_per_game` functions return data frames that we use for visualization in our app. The other functions above prepare data directly to be rendered in the app. 
+The `team_rating`, `three_pointer_stat`, and `team_fgp_per_game` functions return data frames that we use for visualization in our app. The other functions above prepare data directly to be rendered in the app.
+
+## Producing Visualizations
+
+We wrote two functions to produce visualizations in the app. The `graph_team_rating` and `graph_three_rating` functions return the graphs in the League-Wide Stats tab of the app. 
 
 ## Scraping Team Logos
 
@@ -65,10 +69,6 @@ We wrote a function to download team logo images from a website that has current
 ## Makefile
 
 We wrote a makefile to tie together the various inputs and files together to make it simple to run understand how the dependencies tie into the final Shiny app.
-
-## Producing Visualizations
-
-We wrote two functions to produce visualizations in the app. The `graph_team_rating` and `graph_three_rating` functions return the graphs in the League-Wide Stats tab of the app. 
 
 ## The App
 
@@ -81,8 +81,7 @@ The sidebar allows users to choose a year and a team from a drop down menu. We c
 When the button is pressed, the app will run the functions defined in project.qmd to clean the data to the specified season and team, and product the visualizations.
 The links render to a modal window with the box statistics of each game. 
 
-We scraped a .gif file for the logo for each NBA team, which will appear under the "Sow Season Stats" button in the side bar when users press the button, along with the full team name instead of the abbreviation. The logos also appear in the pop-up window of box statistics for each game. The code for scraping the logos is in the logo_scraping.R script and the logo files are contained in the finalized_logos folder. 
-
+The logo for the chosen NBA team  will appear under the "Sow Season Stats" button in the side bar when users press the button, along with the full team name instead of the abbreviation. The logo of the team and their opponent will also appear in the pop-up window of box statistics for each game. 
 
 ## Setup
 
