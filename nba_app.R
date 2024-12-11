@@ -52,6 +52,7 @@ ui <- fluidPage(
       # UI output for displaying stats
       uiOutput("stats")
     ),
+    
     mainPanel(
       tabsetPanel(
         # tab to display a plot of league-wide season stats
@@ -153,6 +154,17 @@ ui <- fluidPage(
         )
       )
     )
+  ),
+  # Place the logo and use manual CSS for alignment
+  tags$div(
+    style = "
+      position: absolute; 
+      left: 80px; 
+      bottom: 200px; 
+      width: 20%; 
+      text-align: center; 
+      padding-top: 5px;",
+    imageOutput("team_logo")
   )
 )
 
@@ -177,6 +189,23 @@ server <- function(input, output, session) {
       ) # first team listed is default
     }
   })
+  
+  
+  #Getting team logo
+  output$team_logo <- renderImage({
+    # Dynamically construct the file path for the selected team
+    logo_path <- file.path("logos", paste0(input$team, ".gif"))
+    
+    # Return the constructed path without any validation
+    list(
+      src = logo_path,
+      contentType = "image/gif",
+      alt = paste(input$team, "logo")
+    )
+  }, deleteFile = FALSE)
+  
+  
+  
   
   # reactive expression to filter and average the 3-point percentages based on the selected season
   filtered_averages <- eventReactive(input$show_stats, {
