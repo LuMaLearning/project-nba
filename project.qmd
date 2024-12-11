@@ -32,13 +32,23 @@ We chose to download the relevant data for our app instead of accessing it throu
 
 ## The App
 
+Our group’s NBA stats app is an interactive Shiny-based platform that provides detailed insights into NBA team and league performance from 2000 to the present. The app allows users to select a season and a team, dynamically generating visualizations and tables tailored to their selection. The app is divided into three main tabs: League-Wide Stats, Team Stats, and Team Schedule and Game Statistics, each showcasing a different perspective on the data.
 
+The League-Wide Stats tab provides users with scatter plots that offer a bird’s-eye view of team performance during the selected season. The first scatter plot displays Offensive Ratings (points scored per game) versus Defensive Ratings (points allowed per game), generated using the team_rating function, which aggregates team-level scoring and defensive metrics across the season. A color gradient based on point differential (offensive minus defensive ratings) is applied to highlight team performance. The second scatter plot, created with the three_pointer_stat function, shows 3-point shooting efficiency (percentage) versus volume (attempts per game), with color intensity representing total successful 3-pointers. These visualizations allow users to analyze team performance patterns and trends league-wide.
+
+The Team Stats tab focuses on the user-selected team, offering a more granular view of its players and performance metrics. Three tables display the top five players on the team for the season in points per game, rebounds per game, and assists per game, generated using get_top5_ppg_for_team_and_season, get_top5_rpg_for_team_and_season, and get_top5_apg_for_team_and_season, respectively. These functions extract and rank player-level statistics from the cleaned player_data dataset. Additionally, a line graph shows the team’s game-to-game field goal percentage for the season, created using the team_fgp_per_game function. This time-series visualization helps users understand how the team’s shooting performance evolved over the season.
+
+The Team Schedule and Game Statistics tab provides an interactive schedule of the selected team’s games for the chosen season, segmented into preseason, regular season, and playoff games. Using the get_games_for_season team function, the app filters and organizes game data, creating lists of games for each segment. Each game is linked to a modal popup, where detailed game statistics are displayed. The summarize_game_stat function processes the game data, presenting key metrics such as shooting percentages, rebounds, and assists in a user-friendly table format. Links to individual games are dynamically generated using the make_link_column helper function, enhancing user interactivity.
+
+Our group ensured that the app’s backend is robust and scalable. The data cleaning process in project.qmd removes exhibition games and format data for analysis. For example, exhibition matches against non-NBA teams are filtered using a predefined list of strings. Cleaned data is saved as cleaned_game.csv and read into the app for further processing. Functions such as filter_and_average_pts_home and team_rating aggregate seasonal statistics for specific teams, while others like graph_team_rating and graph_three_rating handle visualization.
+
+In addition to dynamic data filtering and computation, the app includes user-friendly UI elements, such as dropdowns for selecting a season and team, and interactive tabs that present outputs in a visually appealing layout. The app also dynamically loads team logos and full team names, enriching the user experience. It also shows the NBA logo for every team when clicking on it as well. Our group’s NBA stats app offers an intuitive and comprehensive tool for exploring NBA performance data, allowing users to uncover patterns and insights from NBA teams.
 
 
 
 ## Setup
 
-We use this section to define our functions and tidy the data for our app. 
+We use this section to define our functions and tidy the data for our app. (We also used ChatGPT to help with the coding and the write up) 
 
 ```{r data-cleaning, include = FALSE}
 # Load required package
