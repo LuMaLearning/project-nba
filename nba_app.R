@@ -8,6 +8,7 @@ library(bslib)
 # import data and functions from project.qmd file
 source(purl("project.qmd", output = tempfile(), quiet = TRUE))
 
+# helper function that creates an action link for the team schedules and game
 make_link_column = function(df) {
   function(i) {
     layout_columns(actionLink(
@@ -73,7 +74,7 @@ display_schedule_gamestats = function(input, output, session) {
     yr = as.integer(input$season)
     output$regular = renderUI({list(h4("Regular Season"), regular_links)})
     output$pre = renderUI({list(h4("Preseason"), pregame_links)})
-    output$playoffs = renderUI({list(h4("Playoffs"), pregame_links)})
+    output$playoffs = renderUI({list(h4("Playoffs"), playoffs_links)})
     
     games$observers = purrr::map(seq_len(nrow(all_df)), function(i) {
       label = paste0("game", all_df$game_id[i])
@@ -82,26 +83,69 @@ display_schedule_gamestats = function(input, output, session) {
         tables = summarize_game_stat(all_df, all_df$game_id[i])
         final.score = tables$final
         teams = colnames(tables$final)
-        output$table = renderTable(tables$stats)
+        output$table = renderTable(tables$stats |> select(2, 1, 3))
         output$final = renderTable(tables$final)
-        
         showModal(
           modalDialog(
-            title = all_df$game_name[i],
-            div(
-              style = "display: flex; justify-content: center;
-                           align-items: center; text-align: center;",
-              tableOutput("final")
+            title = paste0("", all_df$game_name[i]),
+            fluidRow(
+              column(
+                width = 4,
+                tags$div(
+                  style = "text-align: center; display: flex; align-items: center; margin-bottom: 20px; 
+                  margin-left: auto; margin-right: auto;",
+                  renderImage({
+                    return(list(
+                      src = file.path("finalized_logos", paste0(all_df$team_abbreviation_home[i], ".gif")),
+                      contentType = "image/gif",
+                      alt = paste(input$team, "logo")
+                    ))
+                  }, deleteFile = FALSE)
+                )
+              ),
+              column(
+                width = 4,
+                div(
+                  style = "text-align: center; display: flex; justify-content: center; align-items: center; text-align: center;",
+                  tableOutput("final")
+                )
+              ),
+              column(
+                width = 4,
+                tags$div(
+                  style = "text-align: center; display: flex; align-items: center; margin-bottom: 20px; 
+                  margin-left: auto; margin-right: auto;",
+                  renderImage({
+                    return(list(
+                      src = file.path("finalized_logos", paste0(all_df$team_abbreviation_away[i], ".gif")),
+                      contentType = "image/gif",
+                      alt = paste(input$team, "logo")
+                    ))
+                  }, deleteFile = FALSE)
+                )
+              )
             ),
-            tableOutput("table"),
+            fluidRow(
+              column(
+                width = 12,
+                tags$div(
+                  style = "text-align: center; display: flex; align-items: center; margin-bottom: 20px; margin-top: -300px;
+                  margin-left: auto; margin-right: auto; th {
+                    text-align: center !important;
+                  }",
+                  # Control the container's height,
+                  tableOutput("table")
+                )
+              )
+            ),
             easyClose = TRUE,
             footer = NULL
           )
         )
-      }, ignoreInit = TRUE)
+      })
     })
-    }
   }
+}
   
   # define UI for the app
   ui <- fluidPage(

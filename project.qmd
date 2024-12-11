@@ -97,16 +97,14 @@ team_averages <- filter_and_average_fg3(nba_data, year_to_filter)
 ```{r}
 library(lubridate)
 
-get_last_game = function(data, yr) {
-  res = data |> 
-    mutate(game_date = as.Date(game_date)) |> 
-    filter(year(game_date) == yr & season_type == 'Playoffs') |>
-    select(game_date) |> top_n(1)
-  return(ifelse(length(res$game_date) == 0, Sys.Date(), res$game_date))
-}
-
+# get the games for the particular season and team 
+# returns a list of list of dataframes (1) `Regular Season` (the data table containing 
+# data for the regular season); (2) `Pre Season` (the data table containing the data
+# for the preseason); and (3) Playoffs, a list of dataframes, where each dataframe
+# is the sets of games during the playoff.
 get_games_for_seasonteam = function(data, season, team) {
   supported_types = c("Regular Season", "Playoffs", "Pre Season")
+  # add some information to the data frames to enhance the user experience
   newdata = data |> 
     mutate(game_date = as.Date(game_date)) |>
     filter(str_detect(as.character(season_id), as.character(season)) & 
@@ -120,6 +118,7 @@ get_games_for_seasonteam = function(data, season, team) {
                                            "HOME", "AWAY"), ' — ', 
                               month(game_date, label = TRUE, abbr = FALSE), " ",
                               day(game_date), ", ", year(game_date), ')'))
+  # split the dataframes into the desired output
   result = map(supported_types, 
                function(type) {
                  print(unique(newdata$season_type))
@@ -176,7 +175,7 @@ summarize_game_stat <- function(data, gid) {
   stats <- pre |> 
     mutate(Team = sprintf("%s (%s)", team_name, team_abbreviation)) |>
     pivot_longer(cols = -c(team_name, team_abbreviation, pts, Team, team), 
-                 names_to = "Statistic", values_to = "Result") |>
+                 names_to = " ", values_to = "Result") |>
     select(-c(team_abbreviation:pts)) |>
     pivot_wider(-team, names_from = "Team", values_from = "Result")
   
@@ -185,7 +184,6 @@ summarize_game_stat <- function(data, gid) {
 
 # Example call
 tables = summarize_game_stat(results$all, as.integer("20000012"))
-
 ```
 
 
