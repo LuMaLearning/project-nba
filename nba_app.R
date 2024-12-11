@@ -199,7 +199,8 @@ display_schedule_gamestats = function(input, output, session) {
         tags$div(
           uiOutput("full_team_name"),
           style = "text-align: center; margin-top: 20px;" # Center and add spacing
-        )
+        ),
+        class="sidebar"
       ),
       
       mainPanel(
