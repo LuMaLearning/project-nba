@@ -398,5 +398,4 @@ team_fgp_per_game = function(data, year, team) {
 team_games = team_fgp_per_game(nba_data, 2005, "ATL")
 ```
 
-## References
 
