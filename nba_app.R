@@ -191,18 +191,32 @@ server <- function(input, output, session) {
   })
   
   
-  #Getting team logo
+  # Create a reactive value to control when the logo is displayed
+  logo_path <- reactiveVal(NULL)
+  
+  # Update the logo path when the "Show Season Stats" button is clicked
+  observeEvent(input$show_stats, {
+    if (!is.null(input$team)) {
+      # Dynamically construct the file path for the selected team
+      path <- file.path("logos", paste0(input$team, ".gif"))
+      logo_path(path)  # Update the reactive value
+    } else {
+      # Set a default or empty value if no team is selected
+      logo_path(NULL)
+    }
+  })
+  
+  # Render the image based on the reactive logo path
   output$team_logo <- renderImage({
-    # Dynamically construct the file path for the selected team
-    logo_path <- file.path("logos", paste0(input$team, ".gif"))
+    req(logo_path())  # Ensure the logo path is set before rendering
     
-    # Return the constructed path without any validation
     list(
-      src = logo_path,
+      src = logo_path(),
       contentType = "image/gif",
       alt = paste(input$team, "logo")
     )
   }, deleteFile = FALSE)
+  
   
   
   
