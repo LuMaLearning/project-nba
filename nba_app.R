@@ -380,7 +380,7 @@ display_schedule_gamestats = function(input, output, session) {
         
         if (show_results()) {
           output$season_stats_plot = renderPlot({
-            averages = filter_and_average_fg3(nba_data, input$season)
+            # averages = filter_and_average_fg3(nba_data, input$season)
             # get filtered and averaged data
             
             if (input$league_graph == "Offense/Defense") {
